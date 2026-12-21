@@ -1,0 +1,126 @@
+"""Um ciclo: acha um vídeo viral real, escreve, monta e publica."""
+import argparse, datetime as dt, json, os, shutil, subprocess, sys, traceback
+from . import config as C, discover, writer, render, publish
+
+
+def load_history():
+    if os.path.exists(C.STATE):
+        return json.load(open(C.STATE))
+    return []
+
+
+def save_history(h):
+    os.makedirs(os.path.dirname(C.STATE), exist_ok=True)
+    json.dump(h, open(C.STATE, "w"), indent=1, ensure_ascii=False)
+
+
+def yt_dlp_base():
+    cmd = ["yt-dlp", "--no-warnings", "--no-playlist"]
+    ck = os.environ.get("YT_COOKIES")
+    if ck:
+        p = os.path.join(C.WORK, "cookies.txt")
+        os.makedirs(C.WORK, exist_ok=True)
+        open(p, "w").write(ck)
+        cmd += ["--cookies", p]
+    return cmd
+
+
+def download(vid, wd):
+    os.makedirs(wd, exist_ok=True)
+    url = f"https://www.youtube.com/watch?v={vid}"
+    out = os.path.join(wd, "src.mp4")
+    r = subprocess.run(yt_dlp_base() + ["-f", "bv*[height<=1080][ext=mp4]+ba[ext=m4a]/b[ext=mp4]/bv*+ba/b",
+                                        "--merge-output-format", "mp4", "--write-info-json",
+                                        "-o", os.path.join(wd, "src.%(ext)s"), url],
+                       capture_output=True, text=True, timeout=900)
+    if r.returncode or not os.path.exists(out):
+        raise RuntimeError("download falhou: " + r.stderr[-500:])
+    meta = json.load(open(os.path.join(wd, "src.info.json")))
+    proxy = os.path.join(wd, "proxy.mp4")
+    render.run(["ffmpeg", "-v", "error", "-y", "-i", out, "-vf", "scale=-2:480", "-c:v", "libx264", "-preset", "veryfast",
+                "-crf", "30", "-c:a", "aac", "-b:a", "64k", proxy])
+    return out, proxy, meta
+
+
+def credits(plan, meta):
+    by = (plan.get("filmed_by") or "").strip()
+    ch = meta.get("channel") or meta.get("uploader") or ""
+    url = meta.get("webpage_url") or f"https://www.youtube.com/watch?v={meta.get('id')}"
+    lines = [f"🎥 Credit: {by}" if by and by.lower() != ch.lower() else f"🎥 Credit: {ch}",
+             f"Original video: \"{meta.get('title')}\" by {ch} (YouTube)", url,
+             "All rights belong to the original owners. Voiceover and edit by Kindness Caught.",
+             "If you own this clip and want it credited differently or removed, message us and we'll do it right away."]
+    return "\n".join(lines)
+
+
+def post_text(plan, meta):
+    tags = [t if t.startswith("#") else "#" + t for t in (plan.get("hashtags") or [])][:8]
+    if "#shorts" not in [t.lower() for t in tags]:
+        tags.append("#shorts")
+    desc = (plan.get("description") or "").strip()
+    return desc, credits(plan, meta), tags
+
+
+def run_once(force_id=None, dry=False, max_tries=5):
+    hist = load_history()
+    cands = [{"id": force_id, "title": "", "channel": "", "views": 0}] if force_id else discover.candidates(hist)
+    print(f"{len(cands)} candidatos")
+    for cand in cands[:max_tries]:
+        vid = cand["id"]
+        wd = os.path.join(C.WORK, vid)
+        print(f"\n== {vid} | {cand.get('views'):,} views | {cand.get('title')}", flush=True)
+        try:
+            src, proxy, meta = download(vid, wd)
+            plan = writer.write(proxy, meta)
+            ok, why = writer.validate(plan, meta.get("duration") or render.probe(src)[2])
+            print("Gemini:", ok, why, "|", plan.get("reason"))
+            if not ok:
+                hist.append({"source_id": vid, "rejected": True, "reason": why, "at": dt.datetime.utcnow().isoformat()})
+                save_history(hist)
+                continue
+            json.dump(plan, open(os.path.join(wd, "plan.json"), "w"), indent=1, ensure_ascii=False)
+            out_dir = os.path.join(C.ROOT, "out"); os.makedirs(out_dir, exist_ok=True)
+            out = os.path.join(out_dir, f"{dt.datetime.utcnow():%Y%m%d-%H%M}-{vid}.mp4")
+            length = render.build(src, plan, os.path.join(wd, "render"), out)
+            render.contact_sheet(out, out.replace(".mp4", ".jpg"))
+            desc, cred, tags = post_text(plan, meta)
+            title = plan["title"].strip()
+            full = f"{desc}\n\n{cred}\n\n{' '.join(tags)}"
+            open(out.replace(".mp4", ".txt"), "w").write(f"{title}\n\n{full}\n")
+            rec = {"source_id": vid, "source_title": meta.get("title"), "source_channel": meta.get("channel"),
+                   "source_views": meta.get("view_count"), "title": title, "length": round(length, 1),
+                   "at": dt.datetime.utcnow().isoformat(), "file": os.path.basename(out)}
+            if not dry:
+                if os.environ.get("YT_REFRESH_TOKEN"):
+                    try:
+                        rec["youtube"] = publish.youtube(out, title, full, [t.strip("#") for t in tags])
+                        print("YouTube:", rec["youtube"]["url"])
+                    except Exception as e:
+                        rec["youtube_error"] = str(e)[:500]; print("YouTube falhou:", e)
+                if os.environ.get("FB_PAGE_TOKEN"):
+                    try:
+                        rec["facebook"] = publish.facebook(out, f"{title}\n\n{full}")
+                        print("Facebook:", rec["facebook"]["url"])
+                    except Exception as e:
+                        rec["facebook_error"] = str(e)[:500]; print("Facebook falhou:", e)
+            hist.append(rec)
+            save_history(hist)
+            shutil.rmtree(wd, ignore_errors=True)
+            return rec
+        except Exception as e:
+            traceback.print_exc()
+            hist.append({"source_id": vid, "rejected": True, "reason": f"erro: {str(e)[:200]}",
+                         "at": dt.datetime.utcnow().isoformat()})
+            save_history(hist)
+            shutil.rmtree(wd, ignore_errors=True)
+    print("nenhum candidato aproveitável nesta rodada")
+    return None
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--id", help="força um vídeo do YouTube (id)")
+    ap.add_argument("--dry", action="store_true", help="monta mas não publica")
+    a = ap.parse_args()
+    rec = run_once(a.id, a.dry)
+    sys.exit(0 if rec else 1)
