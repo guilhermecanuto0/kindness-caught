@@ -75,12 +75,12 @@ def run_once(force_id=None, dry=False, max_tries=5):
             ok, why = writer.validate(plan, meta.get("duration") or render.probe(src)[2])
             print("Gemini:", ok, why, "|", plan.get("reason"))
             if not ok:
-                hist.append({"source_id": vid, "rejected": True, "reason": why, "at": dt.datetime.utcnow().isoformat()})
+                hist.append({"source_id": vid, "rejected": True, "reason": why, "at": dt.datetime.now(dt.timezone.utc).isoformat()})
                 save_history(hist)
                 continue
             json.dump(plan, open(os.path.join(wd, "plan.json"), "w"), indent=1, ensure_ascii=False)
             out_dir = os.path.join(C.ROOT, "out"); os.makedirs(out_dir, exist_ok=True)
-            out = os.path.join(out_dir, f"{dt.datetime.utcnow():%Y%m%d-%H%M}-{vid}.mp4")
+            out = os.path.join(out_dir, f"{dt.datetime.now(dt.timezone.utc):%Y%m%d-%H%M}-{vid}.mp4")
             length = render.build(src, plan, os.path.join(wd, "render"), out)
             render.contact_sheet(out, out.replace(".mp4", ".jpg"))
             desc, cred, tags = post_text(plan, meta)
@@ -89,7 +89,7 @@ def run_once(force_id=None, dry=False, max_tries=5):
             open(out.replace(".mp4", ".txt"), "w").write(f"{title}\n\n{full}\n")
             rec = {"source_id": vid, "source_title": meta.get("title"), "source_channel": meta.get("channel"),
                    "source_views": meta.get("view_count"), "title": title, "length": round(length, 1),
-                   "at": dt.datetime.utcnow().isoformat(), "file": os.path.basename(out)}
+                   "at": dt.datetime.now(dt.timezone.utc).isoformat(), "file": os.path.basename(out)}
             if not dry:
                 if os.environ.get("YT_REFRESH_TOKEN"):
                     try:
@@ -108,11 +108,12 @@ def run_once(force_id=None, dry=False, max_tries=5):
             shutil.rmtree(wd, ignore_errors=True)
             return rec
         except Exception as e:
+            # falha técnica (download, rede, render): não marca o vídeo como recusado
             traceback.print_exc()
-            hist.append({"source_id": vid, "rejected": True, "reason": f"erro: {str(e)[:200]}",
-                         "at": dt.datetime.utcnow().isoformat()})
-            save_history(hist)
             shutil.rmtree(wd, ignore_errors=True)
+            if "Sign in to confirm" in str(e):
+                print("YouTube recusou o download neste servidor; parando a rodada")
+                break
     print("nenhum candidato aproveitável nesta rodada")
     return None
 
