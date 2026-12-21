@@ -100,6 +100,8 @@ def _generate(parts, json_out=True):
                 time.sleep(15 * (tent + 1)); continue
             r.raise_for_status()
             out = json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
+            if isinstance(out, list) and out and isinstance(out[0], dict):
+                out = out[0]  # às vezes o Gemini embrulha o objeto numa lista
             if isinstance(out, dict):
                 out["_model"] = model
             return out
