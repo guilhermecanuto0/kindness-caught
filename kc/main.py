@@ -3,6 +3,10 @@ import argparse, datetime as dt, json, os, shutil, subprocess, sys, traceback
 from . import config as C, discover, writer, render, publish, stock
 
 
+class Reject(Exception):
+    """Vídeo recusado na checagem final (não é falha técnica)."""
+
+
 def load_history():
     if os.path.exists(C.STATE):
         return json.load(open(C.STATE))
@@ -103,6 +107,30 @@ def run_once(force_id=None, dry=False, max_tries=5):
             out = os.path.join(out_dir, f"{dt.datetime.now(dt.timezone.utc):%Y%m%d-%H%M}-{vid}.mp4")
             length = render.build(src, plan, os.path.join(wd, "render"), out)
             render.contact_sheet(out, out.replace(".mp4", ".jpg"))
+            for rodada in range(2):  # checagem visual: texto do vídeo original ou tela final
+                try:
+                    q = writer.qa(out.replace(".mp4", ".jpg"))
+                except Exception as e:
+                    print("checagem visual indisponível:", str(e)[:120]); break
+                print("checagem visual:", q)
+                if q.get("end_screen"):
+                    raise Reject("tela final/miniaturas no vídeo")
+                if not q.get("source_text"):
+                    break
+                if rodada == 1:
+                    raise Reject("texto do vídeo original não sai")
+                x0, y0, x1, y1 = plan["content_box"]
+                where = q.get("text_where", "bottom")
+                if where in ("bottom", "both", "none"):
+                    y1 = y0 + (y1 - y0) * 0.72
+                if where in ("top", "both"):
+                    y0 = y0 + (y1 - y0) * 0.15
+                plan["content_box"] = [x0, y0, x1, y1]
+                print("recortando de novo:", plan["content_box"])
+                length = render.build(src, plan, os.path.join(wd, "render2"), out)
+                render.contact_sheet(out, out.replace(".mp4", ".jpg"))
+            if length < 28:
+                raise Reject(f"vídeo curto demais ({length:.0f} s)")
             desc, cred, tags = post_text(plan, meta)
             title = plan["title"].strip()
             full = f"{desc}\n\n{cred}\n\n{' '.join(tags)}"
@@ -134,6 +162,13 @@ def run_once(force_id=None, dry=False, max_tries=5):
                     stock.remove(vid)
             shutil.rmtree(wd, ignore_errors=True)
             return rec
+        except Reject as e:
+            print("recusado:", e)
+            hist.append({"source_id": vid, "rejected": True, "reason": str(e), "at": dt.datetime.now(dt.timezone.utc).isoformat()})
+            save_history(hist)
+            if from_stock and not dry:
+                stock.remove(vid)
+            shutil.rmtree(wd, ignore_errors=True)
         except Exception as e:
             # falha técnica (download, rede, render): não marca o vídeo como recusado
             traceback.print_exc()

@@ -18,7 +18,7 @@ STEP 1 - Decide if it is usable. Reject (ok=false) if ANY is true:
 - you cannot tell what actually happened
 
 STEP 2 - If usable, write the short. Rules:
-- Total voiceover 90-150 words, 6-9 beats, 35-60 seconds of video in total.
+- Total voiceover 110-150 words (never less than 100), 7-9 beats, 40-60 seconds of video in total.
 - Beat 1 is the hook: one punchy sentence that makes people need to see the end. No clickbait lies.
 - Use ONLY facts visible in the video or stated in the title/description/narration of the source. Never invent names,
   places, ages, numbers or motives. If a fact is unknown, leave it out. Simple, warm, spoken American English.
@@ -31,6 +31,8 @@ STEP 2 - If usable, write the short. Rules:
   something powerful on camera; give its exact words in "quote" (with speaker in plain words, no names you don't know).
 - content_box: the rectangle of the frame that contains the real footage, as fractions [x0, y0, x1, y1] of width/height,
   EXCLUDING blurred side bars, burned-in captions/subtitles, channel logos, watermarks and lower-thirds.
+  News/TV videos almost always have a lower-third banner and closed captions in the bottom 25-40% of the frame:
+  then y1 must end ABOVE them (e.g. 0.62). It is fine to lose part of the picture; any leftover text is a failure.
   If the real footage is vertical inside a horizontal frame, give just the vertical part.
 - focus_x: horizontal center (0-1, fraction of the content_box width) of the action, used when we must crop.
 
@@ -81,15 +83,9 @@ def upload(path):
     raise RuntimeError("Gemini demorou demais para processar o vídeo")
 
 
-def write(video_path, meta):
-    f = upload(video_path)
-    info = (f"SOURCE METADATA\nTitle: {meta.get('title')}\nChannel: {meta.get('channel')}\n"
-            f"Views: {meta.get('view_count')}\nDuration: {meta.get('duration')} s\n"
-            f"Description:\n{(meta.get('description') or '')[:3000]}")
-    body = {"contents": [{"role": "user", "parts": [
-                {"file_data": {"mime_type": "video/mp4", "file_uri": f["uri"]}},
-                {"text": PROMPT + "\n\n" + info}]}],
-            "generationConfig": {"responseMimeType": "application/json", "temperature": 0.4}}
+def _generate(parts, json_out=True):
+    body = {"contents": [{"role": "user", "parts": parts}],
+            "generationConfig": {"temperature": 0.4, **({"responseMimeType": "application/json"} if json_out else {})}}
     last = None
     models = [C.GEMINI_MODEL] + [m for m in os.environ.get("GEMINI_FALLBACKS", "gemini-3.5-flash-lite").split(",") if m]
     for model in models:
@@ -103,15 +99,54 @@ def write(video_path, meta):
                     break  # cota: passa para o próximo modelo
                 time.sleep(15 * (tent + 1)); continue
             r.raise_for_status()
-            txt = r.json()["candidates"][0]["content"]["parts"][0]["text"]
-            try:
-                requests.delete(f"{API}/v1beta/{f['name']}", params={"key": _key()}, timeout=30)
-            except Exception:
-                pass
-            plan = json.loads(txt)
-            plan["_model"] = model
-            return plan
+            out = json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
+            if isinstance(out, dict):
+                out["_model"] = model
+            return out
     raise RuntimeError(f"Gemini indisponível (cota ou demanda): {last[:300] if last else ''}")
+
+
+def words(plan):
+    return sum(len(b.get("text", "").split()) for b in plan.get("beats") or [])
+
+
+def write(video_path, meta):
+    f = upload(video_path)
+    info = (f"SOURCE METADATA\nTitle: {meta.get('title')}\nChannel: {meta.get('channel')}\n"
+            f"Views: {meta.get('view_count')}\nDuration: {meta.get('duration')} s\n"
+            f"Description:\n{(meta.get('description') or '')[:3000]}")
+    vid = {"file_data": {"mime_type": "video/mp4", "file_uri": f["uri"]}}
+    try:
+        plan = _generate([vid, {"text": PROMPT + "\n\n" + info}])
+        if plan.get("ok") and words(plan) < 95:
+            print(f"roteiro curto ({words(plan)} palavras), pedindo de novo", flush=True)
+            fix = (f"\n\nYOUR PREVIOUS ANSWER WAS TOO SHORT ({words(plan)} words). The voiceover MUST have 110-150 words "
+                   "in 7-9 beats. Tell the story in more detail using only real facts. Answer again with the full JSON.")
+            plan2 = _generate([vid, {"text": PROMPT + "\n\n" + info + fix}])
+            if words(plan2) > words(plan):
+                plan = plan2
+        return plan
+    finally:
+        try:
+            requests.delete(f"{API}/v1beta/{f['name']}", params={"key": _key()}, timeout=30)
+        except Exception:
+            pass
+
+
+QA_PROMPT = """These are frames (one every 3 seconds) of a finished vertical short. In the middle of each frame is the source
+footage over a blurred copy of itself; the big white words with black outline near the lower middle are OUR captions (ignore them).
+Answer ONLY JSON:
+{"source_text": true|false,   // any OTHER text inside the footage: TV lower-thirds/banners, closed captions, subtitles,
+                              // news tickers, channel logos/watermarks, "subscribe"/end-screen cards
+ "text_where": "bottom"|"top"|"both"|"none",
+ "end_screen": true|false,    // frames from an end screen, title card or video thumbnails grid
+ "notes": "short"}"""
+
+
+def qa(sheet_path):
+    import base64
+    img = base64.b64encode(open(sheet_path, "rb").read()).decode()
+    return _generate([{"inline_data": {"mime_type": "image/jpeg", "data": img}}, {"text": QA_PROMPT}])
 
 
 def _sec(v):
