@@ -48,6 +48,19 @@ def fetch(vid, wd):
     return os.path.join(wd, "src.mp4"), json.load(open(os.path.join(wd, f"{vid}.json")))
 
 
+def save_output(paths, keep=24):
+    """Guarda o vídeo final (e a ficha) no Release "saida", mantendo só os últimos `keep` arquivos."""
+    tag = "saida"
+    if gh("release", "view", tag, check=False).returncode:
+        gh("release", "create", tag, "--title", "Vídeos montados", "--prerelease",
+           "--notes", "Cada rodada guarda aqui o vídeo final, a folha de quadros e o texto do post.")
+    gh("release", "upload", tag, *paths, "--clobber")
+    j = json.loads(gh("release", "view", tag, "--json", "assets").stdout)
+    old = sorted(j["assets"], key=lambda a: a.get("createdAt", ""))[:-keep]
+    for a in old:
+        gh("release", "delete-asset", tag, a["name"], "-y", check=False)
+
+
 def remove(vid):
     for ext in ("mp4", "json"):
         gh("release", "delete-asset", TAG, f"{vid}.{ext}", "-y", check=False)

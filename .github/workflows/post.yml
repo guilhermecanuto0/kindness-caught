@@ -53,14 +53,6 @@ jobs:
           if [ "${{ inputs.dry }}" = "true" ]; then ARGS="$ARGS --dry"; fi
           if [ -n "${{ inputs.id }}" ]; then ARGS="$ARGS --id ${{ inputs.id }}"; fi
           python -m kc.main $ARGS
-      - name: Guardar vídeo do dia
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: video-${{ github.run_id }}
-          path: out/
-          retention-days: 14
-          if-no-files-found: ignore
       - name: Salvar histórico
         if: always()
         run: |

@@ -107,6 +107,10 @@ def run_once(force_id=None, dry=False, max_tries=5):
             title = plan["title"].strip()
             full = f"{desc}\n\n{cred}\n\n{' '.join(tags)}"
             open(out.replace(".mp4", ".txt"), "w").write(f"{title}\n\n{full}\n")
+            try:
+                stock.save_output([out, out.replace(".mp4", ".jpg"), out.replace(".mp4", ".txt")])
+            except Exception as e:
+                print("não guardou o vídeo no Release:", str(e)[:200])
             rec = {"source_id": vid, "source_title": meta.get("title"), "source_channel": meta.get("channel"),
                    "source_views": meta.get("view_count"), "title": title, "length": round(length, 1),
                    "at": dt.datetime.now(dt.timezone.utc).isoformat(), "file": os.path.basename(out)}
