@@ -134,6 +134,9 @@ def run_once(force_id=None, dry=False, max_tries=5):
             # falha técnica (download, rede, render): não marca o vídeo como recusado
             traceback.print_exc()
             shutil.rmtree(wd, ignore_errors=True)
+            if "Gemini indisponível" in str(e):
+                print("::warning::Gemini sem cota/indisponível; parando a rodada para não gastar o estoque")
+                break
             if "Sign in to confirm" in str(e):
                 print("YouTube recusou o download neste servidor; parando a rodada")
                 break

@@ -89,19 +89,27 @@ def write(video_path, meta):
                 {"text": PROMPT + "\n\n" + info}]}],
             "generationConfig": {"responseMimeType": "application/json", "temperature": 0.4}}
     last = None
-    for tent in range(4):
-        r = requests.post(f"{API}/v1beta/models/{C.GEMINI_MODEL}:generateContent", params={"key": _key()},
-                          json=body, timeout=300)
-        if r.status_code in (429, 500, 503):
-            last = r.text; time.sleep(20 * (tent + 1)); continue
-        r.raise_for_status()
-        txt = r.json()["candidates"][0]["content"]["parts"][0]["text"]
-        try:
-            requests.delete(f"{API}/v1beta/{f['name']}", params={"key": _key()}, timeout=30)
-        except Exception:
-            pass
-        return json.loads(txt)
-    raise RuntimeError(f"Gemini indisponível: {last[:300] if last else ''}")
+    models = [C.GEMINI_MODEL] + [m for m in os.environ.get("GEMINI_FALLBACKS", "gemini-3.5-flash-lite").split(",") if m]
+    for model in models:
+        for tent in range(3):
+            r = requests.post(f"{API}/v1beta/models/{model}:generateContent", params={"key": _key()},
+                              json=body, timeout=300)
+            if r.status_code in (429, 500, 503):
+                last = r.text
+                print(f"Gemini {model}: {r.status_code}, tentando de novo", flush=True)
+                if r.status_code == 429:
+                    break  # cota: passa para o próximo modelo
+                time.sleep(15 * (tent + 1)); continue
+            r.raise_for_status()
+            txt = r.json()["candidates"][0]["content"]["parts"][0]["text"]
+            try:
+                requests.delete(f"{API}/v1beta/{f['name']}", params={"key": _key()}, timeout=30)
+            except Exception:
+                pass
+            plan = json.loads(txt)
+            plan["_model"] = model
+            return plan
+    raise RuntimeError(f"Gemini indisponível (cota ou demanda): {last[:300] if last else ''}")
 
 
 def validate(plan, duration):
