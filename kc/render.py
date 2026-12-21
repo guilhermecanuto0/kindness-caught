@@ -95,16 +95,42 @@ def chunk_words(words, text):
     return out
 
 
+def _wrap(d, words, font, maxw):
+    lines, cur = [], ""
+    for w in words:
+        t = (cur + " " + w).strip()
+        if cur and d.textlength(t, font=font) > maxw:
+            lines.append(cur); cur = w
+        else:
+            cur = t
+    if cur:
+        lines.append(cur)
+    return lines
+
+
 def caption_png(text, path, y=1240):
+    """Legenda centralizada; frases longas (falas) quebram em até 3 linhas em vez de sair da tela."""
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
+    maxw = W - 120
     size = 82
     font = ImageFont.truetype(C.FONT, size)
-    while d.textlength(text, font=font) > W - 120 and size > 46:
+    while d.textlength(text, font=font) > maxw and size > 66:
         size -= 4
         font = ImageFont.truetype(C.FONT, size)
-    tw = d.textlength(text, font=font)
-    d.text(((W - tw) / 2, y), text, font=font, fill="white", stroke_width=8, stroke_fill="black")
+    lines = [text]
+    if d.textlength(text, font=font) > maxw:
+        size = 64
+        while True:
+            font = ImageFont.truetype(C.FONT, size)
+            lines = _wrap(d, text.split(), font, maxw)
+            if (len(lines) <= 3 and all(d.textlength(l, font=font) <= maxw for l in lines)) or size <= 40:
+                break
+            size -= 4
+    lh = int(size * 1.18)
+    for i, line in enumerate(lines):
+        tw = d.textlength(line, font=font)
+        d.text(((W - tw) / 2, y + i * lh), line, font=font, fill="white", stroke_width=8, stroke_fill="black")
     img.save(path)
 
 
