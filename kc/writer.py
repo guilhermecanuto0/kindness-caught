@@ -140,6 +140,8 @@ Answer ONLY JSON:
                               // news tickers, channel logos/watermarks, "subscribe"/end-screen cards
  "text_where": "bottom"|"top"|"both"|"none",
  "end_screen": true|false,    // frames from an end screen, title card or video thumbnails grid
+ "bad_framing": true|false,   // in most frames the people/action are cut off or it is an extreme close-up of
+                              // random objects/body parts, so a viewer can't tell what is happening
  "notes": "short"}"""
 
 

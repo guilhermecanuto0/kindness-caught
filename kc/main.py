@@ -105,6 +105,9 @@ def run_once(force_id=None, dry=False, max_tries=5):
             json.dump(plan, open(os.path.join(wd, "plan.json"), "w"), indent=1, ensure_ascii=False)
             out_dir = os.path.join(C.ROOT, "out"); os.makedirs(out_dir, exist_ok=True)
             out = os.path.join(out_dir, f"{dt.datetime.now(dt.timezone.utc):%Y%m%d-%H%M}-{vid}.mp4")
+            detected = render.detect_content_box(src, render.probe(src)[2])
+            plan["content_box"] = render.merge_box(detected, plan.get("content_box"))
+            print("área do vídeo:", detected, "->", plan["content_box"])
             length = render.build(src, plan, os.path.join(wd, "render"), out)
             render.contact_sheet(out, out.replace(".mp4", ".jpg"))
             for rodada in range(2):  # checagem visual: texto do vídeo original ou tela final
@@ -115,7 +118,16 @@ def run_once(force_id=None, dry=False, max_tries=5):
                 print("checagem visual:", q)
                 if q.get("end_screen"):
                     raise Reject("tela final/miniaturas no vídeo")
+                if q.get("bad_framing") and rodada == 0:
+                    plan["content_box"] = detected
+                    plan["focus_x"] = 0.5
+                    print("enquadramento ruim; voltando para a área inteira")
+                    length = render.build(src, plan, os.path.join(wd, "render2"), out)
+                    render.contact_sheet(out, out.replace(".mp4", ".jpg"))
+                    continue
                 if not q.get("source_text"):
+                    if q.get("bad_framing"):
+                        raise Reject("enquadramento ruim")
                     break
                 if rodada == 1:
                     raise Reject("texto do vídeo original não sai")

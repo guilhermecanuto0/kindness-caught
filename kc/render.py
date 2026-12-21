@@ -209,3 +209,61 @@ def build(src, plan, wd, out):
 
 def contact_sheet(video, out):
     run(["ffmpeg", "-v", "error", "-y", "-i", video, "-vf", "fps=1/3,scale=180:-1,tile=8x3", "-frames:v", "1", out])
+
+
+def detect_content_box(src, duration):
+    """Acha a parte do quadro com imagem de verdade (ignora faixas laterais desfocadas ou pretas).
+    Mede a quantidade de bordas por coluna/linha em alguns quadros."""
+    from PIL import ImageFilter
+    import tempfile
+    cols = rows = None
+    with tempfile.TemporaryDirectory() as td:
+        n = 0
+        for k in range(1, 7):
+            t = duration * k / 7
+            p = os.path.join(td, f"f{k}.png")
+            r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{t:.2f}", "-i", src, "-frames:v", "1",
+                                "-vf", "scale=320:-2,format=gray", p], capture_output=True)
+            if r.returncode or not os.path.exists(p):
+                continue
+            im = Image.open(p).filter(ImageFilter.FIND_EDGES)
+            w, h = im.size
+            px = im.load()
+            c = [sum(px[x, y] for y in range(h)) / h for x in range(w)]
+            rr = [sum(px[x, y] for x in range(w)) / w for y in range(h)]
+            cols = c if cols is None else [a + b for a, b in zip(cols, c)]
+            rows = rr if rows is None else [a + b for a, b in zip(rows, rr)]
+            n += 1
+    if not n:
+        return [0, 0, 1, 1]
+
+    def span(v):
+        k = 5
+        sm = [sum(v[max(0, i - k):i + k + 1]) / len(v[max(0, i - k):i + k + 1]) for i in range(len(v))]
+        thr = 0.35 * sorted(sm)[int(len(sm) * 0.9)]
+        idx = [i for i, x in enumerate(sm) if x >= thr]
+        if not idx:
+            return 0.0, 1.0
+        return idx[0] / len(v), (idx[-1] + 1) / len(v)
+
+    x0, x1 = span(cols)
+    y0, y1 = span(rows)
+    if x1 - x0 < 0.25:
+        x0, x1 = 0.0, 1.0
+    if y1 - y0 < 0.4:
+        y0, y1 = 0.0, 1.0
+    return [round(x0, 3), round(y0, 3), round(x1, 3), round(y1, 3)]
+
+
+def merge_box(detected, gemini):
+    """Usa a área medida; do Gemini só aceita cortes verticais razoáveis (tarjas em cima/embaixo)."""
+    x0, y0, x1, y1 = detected
+    try:
+        gx0, gy0, gx1, gy1 = gemini
+        if gy1 - gy0 >= 0.55:
+            y0, y1 = max(y0, gy0), min(y1, gy1)
+        if gx1 - gx0 >= 0.45 and gx0 >= x0 - 0.02 and gx1 <= x1 + 0.02:
+            x0, x1 = max(x0, gx0), min(x1, gx1)
+    except Exception:
+        pass
+    return [x0, y0, x1, y1]
