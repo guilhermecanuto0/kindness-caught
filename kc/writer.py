@@ -22,10 +22,11 @@ STEP 2 - If usable, write the short. Rules:
 - Use ONLY facts visible in the video or stated in the title/description/narration of the source. Never invent names,
   places, ages, numbers or motives. If a fact is unknown, leave it out. Simple, warm, spoken American English.
 - Last beat: a short emotional line or a question that invites comments.
-- For each beat pick a footage window [start, end] in seconds of the SOURCE video that shows what the beat says.
+- For each beat pick a footage window ["MM:SS", "MM:SS"] (start, end timestamps of the SOURCE video, exactly as shown
+  by the video timeline) that shows what the beat says.
   Use only footage of the real moment: no title cards, end screens, subscribe screens, anchor/studio shots,
   interviews, logos or black frames. Windows may repeat. Each window 2-15 s.
-- Optionally, ONE beat may instead be {"orig": [start, end]} (3-12 s) to play the ORIGINAL audio when someone says
+- Optionally, ONE beat may instead be {"orig": ["MM:SS", "MM:SS"]} (3-12 s) to play the ORIGINAL audio when someone says
   something powerful on camera; give its exact words in "quote" (with speaker in plain words, no names you don't know).
 - content_box: the rectangle of the frame that contains the real footage, as fractions [x0, y0, x1, y1] of width/height,
   EXCLUDING blurred side bars, burned-in captions/subtitles, channel logos, watermarks and lower-thirds.
@@ -38,7 +39,7 @@ Return ONLY JSON:
  "reason": "why rejected or why it works (1 sentence)",
  "virality": 1-10,
  "title": "YouTube Shorts title, max 70 chars, English, curiosity + emotion, no emojis at start",
- "beats": [ {"text": "...", "window": [s, e]} , {"orig": [s, e], "quote": "..."} ],
+ "beats": [ {"text": "...", "window": ["00:12", "00:18"]} , {"orig": ["00:40", "00:47"], "quote": "..."} ],
  "content_box": [x0, y0, x1, y1],
  "focus_x": 0.5,
  "filmed_by": "who filmed / original creator if stated in the metadata or video, else empty",
@@ -112,6 +113,16 @@ def write(video_path, meta):
     raise RuntimeError(f"Gemini indisponível (cota ou demanda): {last[:300] if last else ''}")
 
 
+def _sec(v):
+    if isinstance(v, (int, float)):
+        return float(v)
+    parts = [float(x) for x in str(v).strip().split(":")]
+    t = 0.0
+    for x in parts:
+        t = t * 60 + x
+    return t
+
+
 def validate(plan, duration):
     """Confere o plano do Gemini e corrige janelas fora do vídeo."""
     if not plan.get("ok"):
@@ -120,12 +131,17 @@ def validate(plan, duration):
     if not 4 <= len(beats) <= 12:
         return False, "número de falas fora do padrão"
     clean = []
+    # telas finais (inscreva-se, outros vídeos) costumam ocupar o fim: corta os últimos ~10%
+    limit = float(duration) - min(20.0, max(3.0, 0.1 * float(duration)))
     for b in beats:
         key = "window" if "text" in b else "orig"
         if key not in b:
             continue
-        s, e = [float(x) for x in b[key]]
-        s, e = max(0.0, s), min(float(duration) - 0.1, e)
+        try:
+            s, e = [_sec(x) for x in b[key]]
+        except Exception:
+            continue
+        s, e = max(0.0, s), min(limit, e)
         if e - s < 1.0:
             continue
         nb = dict(b); nb[key] = [round(s, 2), round(e, 2)]
