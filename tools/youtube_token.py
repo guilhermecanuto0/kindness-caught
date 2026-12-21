@@ -14,8 +14,6 @@ secret = getpass.getpass("Chave secreta do cliente (começa com GOCSPX-, não ap
 if not cid.endswith(".apps.googleusercontent.com") or not secret:
     sys.exit("ID ou chave inválidos")
 
-PORT = 8765
-redirect = f"http://127.0.0.1:{PORT}/"
 code = {}
 done = threading.Event()
 
@@ -29,7 +27,8 @@ class H(http.server.BaseHTTPRequestHandler):
         done.set()
     def log_message(self, *a): pass
 
-srv = http.server.HTTPServer(("127.0.0.1", PORT), H)
+srv = http.server.HTTPServer(("127.0.0.1", 0), H)  # porta livre qualquer
+redirect = f"http://127.0.0.1:{srv.server_address[1]}/"
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 url = "https://accounts.google.com/o/oauth2/v2/auth?" + urllib.parse.urlencode({
     "client_id": cid, "redirect_uri": redirect, "response_type": "code",
