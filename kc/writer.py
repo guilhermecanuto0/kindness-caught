@@ -12,6 +12,7 @@ You get one source video plus its YouTube metadata. Watch the whole video (pictu
 STEP 1 - Decide if it is usable. Reject (ok=false) if ANY is true:
 - it is staged, scripted, acted or a skit (e.g. Dhar Mann style dramas, "social experiment" prank channels), animated or AI-made
 - it is a compilation of several unrelated stories
+- it is a brand commercial / advertising campaign (e.g. an airline or store marketing stunt); brands enforce copyright hard
 - it shows graphic violence, gore, death, nudity, minors in distress being exploited, or anything sad without a positive turn
 - the footage is mostly a news anchor / interview / talking head, with too little of the real moment (need at least ~12 s of the real moment)
 - you cannot tell what actually happened
