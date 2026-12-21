@@ -13,7 +13,8 @@ KEEP = ["id", "title", "channel", "uploader", "view_count", "duration", "descrip
 
 
 def gh(*args, check=True):
-    r = subprocess.run(["gh", *args, "-R", REPO], capture_output=True, text=True)
+    extra = [] if args[0] == "api" else ["-R", REPO]
+    r = subprocess.run(["gh", *args, *extra], capture_output=True, text=True)
     if check and r.returncode:
         raise RuntimeError(f"gh {' '.join(args)}: {r.stderr[-400:]}")
     return r

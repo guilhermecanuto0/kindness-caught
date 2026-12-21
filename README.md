@@ -1,6 +1,6 @@
 # Kindness Caught
 
-Shorts automáticos de histórias reais em inglês: um vídeo viral real (mais de 1 milhão de views), narração contando a história e legendas grandes. Ele posta sozinho no **YouTube (@kindnesscaughttv)** e na **Página do Facebook Kindness Caught**, 4 vezes por dia, sem depender de nenhum computador.
+Shorts automáticos de histórias reais em inglês: um vídeo viral real (mais de 1 milhão de views), narração contando a história e legendas grandes. Ele posta sozinho no **YouTube (@kindnesscaughttv)** e na **Página do Facebook Kindness Caught**, 4 vezes por dia. O GitHub faz o trabalho pesado; o Mac só repõe o estoque de vídeos-fonte uma vez por dia (o agendamento está em [`tools/com.kindnesscaught.estoque.plist`](tools/com.kindnesscaught.estoque.plist), com log em `~/Library/Logs/kindness-estoque.log`).
 
 ## Como funciona (cada rodada)
 
