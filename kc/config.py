@@ -37,7 +37,7 @@ QUERIES_PER_RUN = 6
 # Agenda (horário de Nova York): melhores janelas para Shorts/Reels nos EUA.
 SLOTS_ET = ["07:30", "12:00", "16:30", "20:00"]
 
-GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash")
 VOICE = os.environ.get("KC_VOICE", "en-US-AndrewNeural")
 
 W, H, FPS = 1080, 1920, 30
