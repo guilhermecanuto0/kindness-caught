@@ -1,6 +1,6 @@
 """Um ciclo: acha um vídeo viral real, escreve, monta e publica."""
 import argparse, datetime as dt, json, os, shutil, subprocess, sys, traceback
-from . import config as C, discover, writer, render, publish
+from . import config as C, discover, writer, render, publish, stock
 
 
 def load_history():
@@ -15,14 +15,7 @@ def save_history(h):
 
 
 def yt_dlp_base():
-    cmd = ["yt-dlp", "--no-warnings", "--no-playlist"]
-    ck = os.environ.get("YT_COOKIES")
-    if ck:
-        p = os.path.join(C.WORK, "cookies.txt")
-        os.makedirs(C.WORK, exist_ok=True)
-        open(p, "w").write(ck)
-        cmd += ["--cookies", p]
-    return cmd
+    return ["yt-dlp", "--no-warnings", "--no-playlist"]
 
 
 def download(vid, wd):
@@ -40,6 +33,17 @@ def download(vid, wd):
     render.run(["ffmpeg", "-v", "error", "-y", "-i", out, "-vf", "scale=-2:480", "-c:v", "libx264", "-preset", "veryfast",
                 "-crf", "30", "-c:a", "aac", "-b:a", "64k", proxy])
     return out, proxy, meta
+
+
+def get_source(vid, wd):
+    """Do estoque (padrão) ou, com KC_SOURCE=youtube, direto do YouTube (só no Mac)."""
+    if os.environ.get("KC_SOURCE", "stock") == "youtube":
+        return download(vid, wd)
+    src, meta = stock.fetch(vid, wd)
+    proxy = os.path.join(wd, "proxy.mp4")
+    render.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-vf", "scale=-2:480", "-c:v", "libx264", "-preset", "veryfast",
+                "-crf", "30", "-c:a", "aac", "-b:a", "64k", proxy])
+    return src, proxy, meta
 
 
 def credits(plan, meta):
@@ -63,20 +67,33 @@ def post_text(plan, meta):
 
 def run_once(force_id=None, dry=False, max_tries=5):
     hist = load_history()
-    cands = [{"id": force_id, "title": "", "channel": "", "views": 0}] if force_id else discover.candidates(hist)
-    print(f"{len(cands)} candidatos")
+    from_stock = os.environ.get("KC_SOURCE", "stock") == "stock"
+    if force_id:
+        cands = [{"id": force_id}]
+    elif from_stock:
+        done = {h["source_id"] for h in hist}
+        cands = [{"id": v} for v in stock.items() if v not in done]
+    else:
+        cands = discover.candidates(hist)
+    print(f"{len(cands)} candidatos" + (" no estoque" if from_stock else ""))
+    if from_stock and len(cands) < 4:
+        print("::warning::Estoque baixo: ligue o Mac ou rode 'python3 -m kc.stock fill'")
     for cand in cands[:max_tries]:
         vid = cand["id"]
         wd = os.path.join(C.WORK, vid)
-        print(f"\n== {vid} | {cand.get('views'):,} views | {cand.get('title')}", flush=True)
+        print(f"\n== {vid}", flush=True)
         try:
-            src, proxy, meta = download(vid, wd)
+            src, proxy, meta = get_source(vid, wd)
+            print(f"   {meta.get('view_count') or 0:,} views | {meta.get('title')}", flush=True)
             plan = writer.write(proxy, meta)
             ok, why = writer.validate(plan, meta.get("duration") or render.probe(src)[2])
             print("Gemini:", ok, why, "|", plan.get("reason"))
             if not ok:
                 hist.append({"source_id": vid, "rejected": True, "reason": why, "at": dt.datetime.now(dt.timezone.utc).isoformat()})
                 save_history(hist)
+                if from_stock and not dry:
+                    stock.remove(vid)
+                shutil.rmtree(wd, ignore_errors=True)
                 continue
             json.dump(plan, open(os.path.join(wd, "plan.json"), "w"), indent=1, ensure_ascii=False)
             out_dir = os.path.join(C.ROOT, "out"); os.makedirs(out_dir, exist_ok=True)
@@ -103,8 +120,11 @@ def run_once(force_id=None, dry=False, max_tries=5):
                         print("Facebook:", rec["facebook"]["url"])
                     except Exception as e:
                         rec["facebook_error"] = str(e)[:500]; print("Facebook falhou:", e)
-            hist.append(rec)
-            save_history(hist)
+            if not dry:
+                hist.append(rec)
+                save_history(hist)
+                if from_stock:
+                    stock.remove(vid)
             shutil.rmtree(wd, ignore_errors=True)
             return rec
         except Exception as e:

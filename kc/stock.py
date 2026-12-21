@@ -1,0 +1,107 @@
+"""Estoque de vídeos-fonte guardado num Release do GitHub ("estoque").
+
+O Mac enche o estoque (python3 -m kc.stock fill); o GitHub consome (main.py).
+Cada vídeo vira dois arquivos no Release: ID.mp4 e ID.json (metadados enxutos).
+"""
+import json, os, subprocess, sys, tempfile
+from . import config as C
+
+TAG = "estoque"
+REPO = os.environ.get("KC_REPO", "guilhermecanuto0/kindness-caught")
+TARGET = int(os.environ.get("KC_STOCK_TARGET", "16"))
+KEEP = ["id", "title", "channel", "uploader", "view_count", "duration", "description", "webpage_url", "upload_date"]
+
+
+def gh(*args, check=True):
+    r = subprocess.run(["gh", *args, "-R", REPO], capture_output=True, text=True)
+    if check and r.returncode:
+        raise RuntimeError(f"gh {' '.join(args)}: {r.stderr[-400:]}")
+    return r
+
+
+def ensure_release():
+    if gh("release", "view", TAG, check=False).returncode:
+        gh("release", "create", TAG, "--title", "Estoque de vídeos-fonte", "--prerelease",
+           "--notes", "Vídeos baixados pelo Mac, consumidos pelas rodadas do GitHub. Não editar à mão.")
+
+
+def items():
+    """Vídeos completos no estoque, do mais antigo para o mais novo."""
+    ensure_release()
+    j = json.loads(gh("release", "view", TAG, "--json", "assets").stdout)
+    assets = sorted(j["assets"], key=lambda a: a.get("createdAt", ""))
+    names = {a["name"] for a in assets}
+    out = []
+    for a in assets:
+        if a["name"].endswith(".json"):
+            vid = a["name"][:-5]
+            if f"{vid}.mp4" in names:
+                out.append(vid)
+    return out
+
+
+def fetch(vid, wd):
+    os.makedirs(wd, exist_ok=True)
+    gh("release", "download", TAG, "-p", f"{vid}.mp4", "-p", f"{vid}.json", "-D", wd, "--clobber")
+    os.replace(os.path.join(wd, f"{vid}.mp4"), os.path.join(wd, "src.mp4"))
+    return os.path.join(wd, "src.mp4"), json.load(open(os.path.join(wd, f"{vid}.json")))
+
+
+def remove(vid):
+    for ext in ("mp4", "json"):
+        gh("release", "delete-asset", TAG, f"{vid}.{ext}", "-y", check=False)
+
+
+def _download(vid, wd):
+    url = f"https://www.youtube.com/watch?v={vid}"
+    r = subprocess.run(["yt-dlp", "--no-warnings", "--no-playlist",
+                        "-f", "bv*[height<=1080][ext=mp4]+ba[ext=m4a]/b[ext=mp4]/bv*[height<=1080]+ba/b",
+                        "--merge-output-format", "mp4", "--write-info-json",
+                        "-o", os.path.join(wd, f"{vid}.%(ext)s"), url], capture_output=True, text=True, timeout=900)
+    mp4, info = os.path.join(wd, f"{vid}.mp4"), os.path.join(wd, f"{vid}.info.json")
+    if r.returncode or not os.path.exists(mp4):
+        raise RuntimeError(r.stderr[-300:])
+    meta = json.load(open(info))
+    slim = {k: meta.get(k) for k in KEEP}
+    js = os.path.join(wd, f"{vid}.json")
+    json.dump(slim, open(js, "w"), ensure_ascii=False)
+    return mp4, js
+
+
+def fill(target=TARGET):
+    """Roda no Mac: completa o estoque até `target` vídeos."""
+    from . import discover
+    hist = json.loads(gh("api", f"repos/{REPO}/contents/state/history.json",
+                         "-H", "Accept: application/vnd.github.raw").stdout or "[]")
+    have = items()
+    need = target - len(have)
+    print(f"estoque: {len(have)} vídeos; faltam {max(0, need)}")
+    if need <= 0:
+        return
+    used = hist + [{"source_id": v} for v in have]
+    cands = discover.candidates(used)
+    print(f"{len(cands)} candidatos novos")
+    with tempfile.TemporaryDirectory() as wd:
+        for c in cands:
+            if need <= 0:
+                break
+            try:
+                mp4, js = _download(c["id"], wd)
+                if os.path.getsize(mp4) > 1_900_000_000:
+                    continue
+                gh("release", "upload", TAG, mp4, js, "--clobber")
+                need -= 1
+                print(f"+ {c['id']} | {c['views']:,} views | {c['title'][:70]}", flush=True)
+            except Exception as e:
+                print(f"x {c['id']}: {str(e)[:150]}", flush=True)
+            for f in os.listdir(wd):
+                os.remove(os.path.join(wd, f))
+
+
+if __name__ == "__main__":
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "fill"
+    if cmd == "fill":
+        fill()
+    elif cmd == "list":
+        for v in items():
+            print(v)

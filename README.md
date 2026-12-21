@@ -4,7 +4,8 @@ Shorts automáticos de histórias reais em inglês: um vídeo viral real (mais d
 
 ## Como funciona (cada rodada)
 
-1. **Busca** ([`kc/discover.py`](kc/discover.py)): pesquisa no YouTube por temas de gentileza, resgate e surpresa. Só passam vídeos com **mais de 1 milhão de views**, entre 15 s e 10 min, que ainda não foram usados. Compilações, pegadinhas e esquetes encenadas (Dhar Mann etc.) ficam de fora já pelo título.
+0. **Estoque** ([`kc/stock.py`](kc/stock.py)): o YouTube não deixa servidores de nuvem baixarem vídeos, então **o Mac baixa uma vez por dia** (`python3 -m kc.stock fill`, agendado no launchd) até ter 16 vídeos guardados no Release `estoque` do repositório. Cada rodada do GitHub consome 1 vídeo. Com o Mac desligado, o estoque dura uns 3 a 4 dias.
+1. **Busca** ([`kc/discover.py`](kc/discover.py), roda no Mac): pesquisa no YouTube por temas de gentileza, resgate e surpresa. Só passam vídeos com **mais de 1 milhão de views**, entre 15 s e 10 min, que ainda não foram usados. Compilações, pegadinhas e esquetes encenadas (Dhar Mann etc.) ficam de fora já pelo título.
 2. **Roteiro** ([`kc/writer.py`](kc/writer.py)): o Gemini assiste ao vídeo inteiro, com imagem e áudio, e lê a descrição original. Ele recusa o vídeo se for encenado, uma compilação, se tiver violência, ou se mostrar pouco do momento real. Se o vídeo for aprovado, ele escreve 6 a 9 falas **só com fatos do vídeo e da descrição**, escolhe o trecho de vídeo de cada fala, recorta fora as tarjas, logos e legendas antigas, e escreve o título e o crédito.
 3. **Montagem** ([`kc/render.py`](kc/render.py)): a voz vem do edge-tts (e, se ele cair, do Gemini TTS). As legendas vão em blocos de 2 a 3 palavras, e o vídeo sai em 1080×1920 com fundo desfocado. O resultado fica de 35 a 60 s.
 4. **Publicação** ([`kc/publish.py`](kc/publish.py)): sobe no YouTube Shorts e no Reels da Página, com o crédito do autor original na descrição.
@@ -27,7 +28,6 @@ O agendador do GitHub pode atrasar até uns 30 min. Se precisar do minuto exato,
 | `YT_REFRESH_TOKEN` | Gerado uma vez com `python3 tools/youtube_token.py CLIENT_ID CLIENT_SECRET`, entrando com a conta do canal. |
 | `FB_PAGE_ID` | ID da Página: `61597857991706`. |
 | `FB_PAGE_TOKEN` | Token de Página de longa duração, com `pages_manage_posts`, `pages_read_engagement` e `pages_show_list`. |
-| `YT_COOKIES` | Opcional. Cookies do YouTube em formato Netscape, caso o GitHub seja barrado ao baixar vídeos ("Sign in to confirm you're not a bot"). Use uma conta descartável, nunca a do canal. |
 
 Sem os segredos do YouTube ou do Facebook, a rodada monta o vídeo e pula aquela plataforma.
 
