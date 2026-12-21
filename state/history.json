@@ -1,1 +1,20 @@
-[]
+[
+ {
+  "source_id": "zIEIvi2MuEk",
+  "rejected": true,
+  "reason": "It is an official brand commercial and airline marketing campaign by WestJet.",
+  "at": "2026-12-21T18:20:02.918552+00:00"
+ },
+ {
+  "source_id": "60g7D6QF1xM",
+  "rejected": true,
+  "reason": "The video is a compilation of several unrelated animal reunion stories rather than a single story.",
+  "at": "2026-12-21T18:22:05.688360+00:00"
+ },
+ {
+  "source_id": "B8_P7Oznm18",
+  "rejected": true,
+  "reason": "The source video is a compilation of several unrelated animal reunion stories, which violates the curation rules.",
+  "at": "2026-12-21T18:28:03.710027+00:00"
+ }
+]
