@@ -66,6 +66,9 @@ def post_text(plan, meta):
 
 
 def run_once(force_id=None, dry=False, max_tries=5):
+    if not dry and not (os.environ.get("YT_REFRESH_TOKEN") or os.environ.get("FB_PAGE_TOKEN")):
+        print("sem chaves de YouTube/Facebook: rodando só como teste, sem gastar o estoque")
+        dry = True
     hist = load_history()
     from_stock = os.environ.get("KC_SOURCE", "stock") == "stock"
     if force_id:
