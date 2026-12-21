@@ -22,5 +22,27 @@
   "rejected": true,
   "reason": "The source video is a news broadcast containing less than 12 seconds of actual footage of the real moment.",
   "at": "2026-12-21T18:56:26.939110+00:00"
+ },
+ {
+  "source_id": "uFPyGGwsWdI",
+  "source_title": "Teen receives scholarship after act of kindness goes viral",
+  "source_channel": "USA TODAY",
+  "source_views": 19875281,
+  "title": "Teen helps customer and gets life-changing surprise!",
+  "length": 50.8,
+  "at": "2026-12-21T20:59:55.682965+00:00",
+  "file": "20261221-2050-uFPyGGwsWdI.mp4",
+  "youtube": {
+   "id": "4DTJgLYH_E4",
+   "url": "https://youtube.com/shorts/4DTJgLYH_E4",
+   "status": {
+    "uploadStatus": "uploaded",
+    "privacyStatus": "private",
+    "license": "youtube",
+    "embeddable": true,
+    "publicStatsViewable": true,
+    "selfDeclaredMadeForKids": false
+   }
+  }
  }
 ]
