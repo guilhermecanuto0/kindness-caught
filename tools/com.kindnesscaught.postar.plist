@@ -4,7 +4,7 @@
 <dict>
   <key>Label</key><string>com.kindnesscaught.postar</string>
   <key>ProgramArguments</key>
-  <array><string>/bin/zsh</string><string>/Users/USUARIO/Documents/UGC/kindness-caught/tools/garantir_post.sh</string></array>
+  <array><string>/bin/zsh</string><string>/Users/USUARIO/Library/Application Support/kindness-caught/garantir_post.sh</string></array>
   <key>EnvironmentVariables</key>
   <dict><key>PATH</key><string>/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string></dict>
   <key>StartCalendarInterval</key>
