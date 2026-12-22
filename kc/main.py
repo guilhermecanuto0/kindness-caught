@@ -74,6 +74,14 @@ def run_once(force_id=None, dry=False, max_tries=5):
         print("sem chaves de YouTube/Facebook: rodando só como teste, sem gastar o estoque")
         dry = True
     hist = load_history()
+    # o cron do GitHub chega a atrasar horas: um disparo agendado logo depois de um post vira duplicado
+    if not dry and not force_id and os.environ.get("GITHUB_EVENT_NAME") == "schedule":
+        posts = [r["at"] for r in hist if r.get("youtube") or r.get("facebook")]
+        if posts:
+            gap = dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(max(posts))
+            if gap < dt.timedelta(minutes=150):
+                print(f"último post há {int(gap.total_seconds() // 60)} min: agendamento atrasado, pulando")
+                return
     from_stock = os.environ.get("KC_SOURCE", "stock") == "stock"
     if force_id:
         cands = [{"id": force_id}]
