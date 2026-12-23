@@ -207,5 +207,115 @@
 "likes": 0,
 "comments": 0,
 "privacy": "public"
+},
+{
+"at": "2026-12-23T19:16+00:00",
+"video": "4DTJgLYH_E4",
+"variant": "v1",
+"source": "USA TODAY",
+"age_h": 46.3,
+"views": 1407,
+"likes": 64,
+"comments": 0,
+"privacy": "public"
+},
+{
+"at": "2026-12-23T19:16+00:00",
+"video": "m8RrSDcA-Ak",
+"variant": "v1",
+"source": "Rumble Viral",
+"age_h": 41.2,
+"views": 502,
+"likes": 16,
+"comments": 1,
+"privacy": "public"
+},
+{
+"at": "2026-12-23T19:16+00:00",
+"video": "x38mRqWWe6M",
+"variant": "v1",
+"source": "TheEllenShow",
+"age_h": 35.7,
+"views": 2016,
+"likes": 22,
+"comments": 1,
+"privacy": "public"
+},
+{
+"at": "2026-12-23T19:16+00:00",
+"video": "NtS3MFuJb_o",
+"variant": "v1",
+"source": "Inside Edition",
+"age_h": 29.0,
+"views": 1452,
+"likes": 40,
+"comments": 0,
+"privacy": "public"
+},
+{
+"at": "2026-12-23T19:16+00:00",
+"video": "GpiofsW2MuA",
+"variant": "v1",
+"source": "Julien Cohen",
+"age_h": 25.4,
+"views": 152,
+"likes": 1,
+"comments": 0,
+"privacy": "public"
+},
+{
+"at": "2026-12-23T19:16+00:00",
+"video": "ebrrBkR9EZ4",
+"variant": "v1",
+"source": "Inside Edition",
+"age_h": 20.8,
+"views": 36,
+"likes": 2,
+"comments": 0,
+"privacy": "public"
+},
+{
+"at": "2026-12-23T19:16+00:00",
+"video": "dzPTf5S0V3U",
+"variant": "v1",
+"source": "FOX 2 St. Louis",
+"age_h": 17.6,
+"views": 1345,
+"likes": 49,
+"comments": 2,
+"privacy": "public"
+},
+{
+"at": "2026-12-23T19:16+00:00",
+"video": "4r82SdXMAA0",
+"variant": "v1",
+"source": "Inside Edition",
+"age_h": 12.0,
+"views": 1314,
+"likes": 49,
+"comments": 1,
+"privacy": "public"
+},
+{
+"at": "2026-12-23T19:16+00:00",
+"video": "OKC54XX-w7I",
+"variant": "v1",
+"source": "Inside Edition",
+"age_h": 5.8,
+"views": 1233,
+"likes": 33,
+"comments": 0,
+"privacy": "public"
+},
+{
+"at": "2026-12-23T19:16+00:00",
+"video": "ob0GFWv_X8c",
+"variant": "v2",
+"source": "Bethany Bronson",
+"age_h": 1.6,
+"views": 10,
+"likes": 0,
+"comments": 0,
+"privacy": "public"
 }
 ]
