@@ -267,5 +267,52 @@
     "selfDeclaredMadeForKids": false
    }
   }
+ },
+ {
+  "source_id": "hT7qKMcZr_o",
+  "rejected": true,
+  "reason": "fonte com Content ID (v2)",
+  "at": "2026-12-23T21:55:36.936369+00:00"
+ },
+ {
+  "source_id": "rksBNj1CsxA",
+  "rejected": true,
+  "reason": "This video is a staged social experiment setup, which violates the rule against scripted or staged content.",
+  "at": "2026-12-23T21:56:31.699297+00:00"
+ },
+ {
+  "source_id": "PniM3q-jnbw",
+  "rejected": true,
+  "reason": "fonte com Content ID (v2)",
+  "at": "2026-12-23T21:57:00.138621+00:00"
+ },
+ {
+  "source_id": "-Xa0NfCdLk4",
+  "rejected": true,
+  "reason": "fonte com Content ID (v2)",
+  "at": "2026-12-23T21:59:20.863352+00:00"
+ },
+ {
+  "variant": "v2",
+  "source_id": "lx9yiFJz08A",
+  "source_title": "Boy reunited with lost dog",
+  "source_channel": "Sweet Buffalo",
+  "source_views": 15948794,
+  "title": "Boy breaks down in tears reunited with lost dog",
+  "length": 37.5,
+  "at": "2026-12-23T22:11:38.331621+00:00",
+  "file": "20261223-2201-lx9yiFJz08A.mp4",
+  "youtube": {
+   "id": "khd2GV3Yc4g",
+   "url": "https://youtube.com/shorts/khd2GV3Yc4g",
+   "status": {
+    "uploadStatus": "uploaded",
+    "privacyStatus": "public",
+    "license": "youtube",
+    "embeddable": true,
+    "publicStatsViewable": true,
+    "selfDeclaredMadeForKids": false
+   }
+  }
  }
 ]
