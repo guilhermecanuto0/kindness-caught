@@ -198,5 +198,33 @@
     "selfDeclaredMadeForKids": false
    }
   }
+ },
+ {
+  "source_id": "0sfdDHlrHf4",
+  "rejected": true,
+  "reason": "The video is a produced, staged studio experiment/show by Cut rather than an authentic viral moment caught on camera.",
+  "at": "2026-12-23T13:03:12.739422+00:00"
+ },
+ {
+  "source_id": "k2xqje2e2Pc",
+  "source_title": "7th Grader Stops School Bus After Driver Passes Out",
+  "source_channel": "Inside Edition",
+  "source_views": 6877520,
+  "title": "7th Grader Saves School Bus After Driver Faints!",
+  "length": 48.5,
+  "at": "2026-12-23T13:29:21.801398+00:00",
+  "file": "20261223-1307-k2xqje2e2Pc.mp4",
+  "youtube": {
+   "id": "OKC54XX-w7I",
+   "url": "https://youtube.com/shorts/OKC54XX-w7I",
+   "status": {
+    "uploadStatus": "uploaded",
+    "privacyStatus": "public",
+    "license": "youtube",
+    "embeddable": true,
+    "publicStatsViewable": true,
+    "selfDeclaredMadeForKids": false
+   }
+  }
  }
 ]
