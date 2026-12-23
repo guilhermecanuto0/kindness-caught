@@ -1,5 +1,5 @@
 """Monta o short: trechos reais + narração edge-tts + legendas grandes."""
-import asyncio, json, os, subprocess
+import asyncio, json, os, re, subprocess
 import edge_tts
 from PIL import Image, ImageDraw, ImageFont
 from . import config as C
@@ -194,7 +194,20 @@ def build(src, plan, wd, out):
             run(["ffmpeg", "-v", "error", "-y", "-ss", f"{s}", "-t", f"{D}", "-i", src, "-vn", "-af",
                  "loudnorm=I=-16", "-ar", "48000", "-ac", "2", aud])
             if b.get("quote"):
-                caps.append((t + 0.2, t + D - 0.2, f'"{b["quote"]}"'[:60]))
+                # sem rótulo de quem fala ("Husband: ...") e sem cortar no meio: frases longas viram 2-3 legendas seguidas
+                q = re.sub(r"^\s*[A-Za-z .'-]{1,30}:\s*", "", b["quote"]).strip().strip('"')
+                parts, cur = [], ""
+                for w in q.split():
+                    if cur and len(cur) + 1 + len(w) > 55:
+                        parts.append(cur); cur = w
+                    else:
+                        cur = (cur + " " + w).strip()
+                if cur:
+                    parts.append(cur)
+                span = max(0.5, D - 0.4) / max(1, len(parts))
+                for k, part in enumerate(parts):
+                    txt = ('"' if k == 0 else "") + part + ('"' if k == len(parts) - 1 else "...")
+                    caps.append((t + 0.2 + k * span, t + 0.2 + (k + 1) * span, txt))
             segs = [(s, e)]
         render_beat(src, crop, segs, D, clip)
         clips.append(clip); audios.append(aud)
