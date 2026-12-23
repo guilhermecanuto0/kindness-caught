@@ -1,5 +1,5 @@
 """Configuração do Kindness Caught."""
-import os
+import os, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORK = os.path.join(ROOT, "work")
@@ -27,12 +27,29 @@ QUERIES = [
     "faith in humanity restored video",
     "rescue caught on camera hero",
     "surprise gift emotional reaction viral",
-    "people helping people compilation real",
+    "ring camera kindness neighbor",
+    "dashcam good samaritan helps",
+    "bodycam officer helps family",
+    "security camera kindness stranger",
 ]
 SEARCH_PER_QUERY = 15
 MIN_VIEWS = 1_000_000          # estrutura viral comprovada
 MIN_DUR, MAX_DUR = 15, 600     # segundos do vídeo original
 QUERIES_PER_RUN = 6
+
+# Teste A/B iniciado em 23/12 (usuário: "aplica os dois pra período de teste", análise em 48h).
+# v1 = narração sobre o vídeo; v2 = fontes sem Content ID + roteiro mais transformado (gancho e fecho do canal).
+VARIANT = os.environ.get("KC_VARIANT", "v2")
+# Canais que reivindicam (Content ID) ou licenciam vídeos virais: emissoras, jornais, programas de TV e agências.
+MEDIA = re.compile(r"\bnews\b|\btv\b|television|inside edition|usa today|\babc\b|\bnbc\b|\bcbs\b|\bfox\b|\bcnn\b|\bbbc\b|"
+                   r"\bsky\b|good morning america|today show|^today$|daily mail|the sun\b|guardian|telegraph|independent|people\b|"
+                   r"buzzfeed|ladbible|unilad|storyful|jukin|viralhog|newsflare|rumble|caters|\bgma\b|steve harvey|ellen|"
+                   r"kelly clarkson|tonight show|late show", re.I)
+CALLSIGN = re.compile(r"\b[KW][A-Z]{2,3}\b")  # emissoras locais dos EUA (KHOU, WCVB...), só em maiúsculas
+
+
+def is_media(channel):
+    return bool(channel) and bool(MEDIA.search(channel) or CALLSIGN.search(channel))
 
 # Agenda (horário de Nova York): melhores janelas para Shorts/Reels nos EUA.
 SLOTS_ET = ["07:30", "12:00", "16:30", "20:00"]

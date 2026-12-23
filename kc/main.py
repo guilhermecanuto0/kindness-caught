@@ -93,13 +93,26 @@ def run_once(force_id=None, dry=False, max_tries=5):
     print(f"{len(cands)} candidatos" + (" no estoque" if from_stock else ""))
     if from_stock and len(cands) < 4:
         print("::warning::Estoque baixo: ligue o Mac ou rode 'python3 -m kc.stock fill'")
-    for cand in cands[:max_tries]:
+    tries = 0
+    for cand in cands:
+        if tries >= max_tries:
+            break
         vid = cand["id"]
         wd = os.path.join(C.WORK, vid)
         print(f"\n== {vid}", flush=True)
         try:
             src, proxy, meta = get_source(vid, wd)
-            print(f"   {meta.get('view_count') or 0:,} views | {meta.get('title')}", flush=True)
+            print(f"   {meta.get('view_count') or 0:,} views | {meta.get('title')} | canal: {meta.get('channel')}", flush=True)
+            if C.VARIANT == "v2" and C.is_media(meta.get("channel") or meta.get("uploader") or ""):
+                print("recusado: canal de emissora/agência (Content ID)")
+                hist.append({"source_id": vid, "rejected": True, "reason": "fonte com Content ID (v2)",
+                             "at": dt.datetime.now(dt.timezone.utc).isoformat()})
+                save_history(hist)
+                if from_stock and not dry:
+                    stock.remove(vid)
+                shutil.rmtree(wd, ignore_errors=True)
+                continue
+            tries += 1
             plan = writer.write(proxy, meta)
             ok, why = writer.validate(plan, meta.get("duration") or render.probe(src)[2])
             print("Gemini:", ok, why, "|", plan.get("reason"))
@@ -159,7 +172,7 @@ def run_once(force_id=None, dry=False, max_tries=5):
                 stock.save_output([out, out.replace(".mp4", ".jpg"), out.replace(".mp4", ".txt")])
             except Exception as e:
                 print("não guardou o vídeo no Release:", str(e)[:200])
-            rec = {"source_id": vid, "source_title": meta.get("title"), "source_channel": meta.get("channel"),
+            rec = {"variant": C.VARIANT, "source_id": vid, "source_title": meta.get("title"), "source_channel": meta.get("channel"),
                    "source_views": meta.get("view_count"), "title": title, "length": round(length, 1),
                    "at": dt.datetime.now(dt.timezone.utc).isoformat(), "file": os.path.basename(out)}
             if not dry:

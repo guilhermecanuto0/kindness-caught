@@ -4,7 +4,7 @@ from . import config as C
 
 API = "https://generativelanguage.googleapis.com"
 
-PROMPT = """You are the editor of "Kindness Caught", a channel of short vertical videos that retell REAL viral moments
+PROMPT_BASE = """You are the editor of "Kindness Caught", a channel of short vertical videos that retell REAL viral moments
 of kindness, rescue and humanity, with an English voiceover and captions.
 
 You get one source video plus its YouTube metadata. Watch the whole video (picture AND audio).
@@ -16,14 +16,13 @@ STEP 1 - Decide if it is usable. Reject (ok=false) if ANY is true:
 - it shows graphic violence, gore, death, nudity, minors in distress being exploited, or anything sad without a positive turn
 - the footage is mostly a news anchor / interview / talking head, with too little of the real moment (need at least ~12 s of the real moment)
 - you cannot tell what actually happened
-
+{media_rule}
 STEP 2 - If usable, write the short. Rules:
 - Total voiceover 110-150 words (never less than 100), 7-9 beats, 40-60 seconds of video in total.
 - Beat 1 is the hook: one punchy sentence that makes people need to see the end. No clickbait lies.
 - Use ONLY facts visible in the video or stated in the title/description/narration of the source. Never invent names,
   places, ages, numbers or motives. If a fact is unknown, leave it out. Simple, warm, spoken American English.
-- Last beat: a short emotional line or a question that invites comments.
-- For each beat pick a footage window ["MM:SS", "MM:SS"] (start, end timestamps of the SOURCE video, exactly as shown
+{style_rules}- For each beat pick a footage window ["MM:SS", "MM:SS"] (start, end timestamps of the SOURCE video, exactly as shown
   by the video timeline) that shows what the beat says.
   Use only footage of the real moment: no title cards, end screens, subscribe screens, anchor/studio shots,
   interviews, logos or black frames. Windows may repeat. Each window 2-15 s.
@@ -50,6 +49,24 @@ Return ONLY JSON:
  "hashtags": ["#kindness", "..."]  (5-8)
 }
 """
+
+V1_STYLE = """- Last beat: a short emotional line or a question that invites comments.
+"""
+V2_STYLE = """- This channel TELLS the story in its own voice; it is not a repost with narration. Make it feel authored:
+  * Beat 1 is our hook in the narrator's voice (e.g. "Nobody on this street expected what this bus driver did next."),
+    not a description of the clip.
+  * Add one beat of human context that explains WHY the moment matters (only facts from the video/metadata, or a
+    universal observation with no invented facts).
+  * The last beat is the Kindness Caught takeaway: one short line in our voice about what the moment teaches,
+    then a question that invites comments. Example shape: "Kindness doesn't need a stage. Would you have stopped?"
+  * Vary sentence length; sound like a person telling a friend, not a news report.
+"""
+MEDIA_RULE = """- it was uploaded by, or is mainly footage from, a TV network, news outlet, talk show or viral-licensing agency
+  (news lower-thirds/station logos, studio shots, Jukin/ViralHog/Rumble/Storyful/Newsflare watermarks). We only use
+  footage posted by the people who filmed it (doorbell/dashcam/phone/GoPro owners) or public bodycam releases.
+"""
+PROMPT = PROMPT_BASE.replace("{media_rule}", MEDIA_RULE if C.VARIANT == "v2" else "").replace(
+    "{style_rules}", V2_STYLE if C.VARIANT == "v2" else V1_STYLE)
 
 
 def _key():
@@ -135,7 +152,7 @@ def write(video_path, meta):
             pass
 
 
-QA_PROMPT = """These are frames (one every 3 seconds) of a finished vertical short. In the middle of each frame is the source
+QA_PROMPT_BASE = """These are frames (one every 3 seconds) of a finished vertical short. In the middle of each frame is the source
 footage over a blurred copy of itself; the big white words with black outline near the lower middle are OUR captions (ignore them).
 Answer ONLY JSON:
 {"source_text": true|false,   // any OTHER text inside the footage: TV lower-thirds/banners, closed captions, subtitles,
