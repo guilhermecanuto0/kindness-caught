@@ -244,5 +244,28 @@
   "rejected": true,
   "reason": "The video is a TV news broadcast segment from NBC News featuring news anchors, reporter narration, and station logos/lower-thirds.",
   "at": "2026-12-23T16:21:56.943542+00:00"
+ },
+ {
+  "variant": "v2",
+  "source_id": "QNJx7Vi4Sg4",
+  "source_title": "Scuba Soldier - Back From Afghanistan Early - Surprises Family",
+  "source_channel": "Bethany Bronson",
+  "source_views": 22007202,
+  "title": "Deployed Soldier Surprises Family as a Scuba Diver",
+  "length": 46.8,
+  "at": "2026-12-23T17:40:56.677273+00:00",
+  "file": "20261223-1733-QNJx7Vi4Sg4.mp4",
+  "youtube": {
+   "id": "ob0GFWv_X8c",
+   "url": "https://youtube.com/shorts/ob0GFWv_X8c",
+   "status": {
+    "uploadStatus": "uploaded",
+    "privacyStatus": "public",
+    "license": "youtube",
+    "embeddable": true,
+    "publicStatsViewable": true,
+    "selfDeclaredMadeForKids": false
+   }
+  }
  }
 ]
