@@ -226,5 +226,23 @@
     "selfDeclaredMadeForKids": false
    }
   }
+ },
+ {
+  "source_id": "h3KV_oKRZvY",
+  "rejected": true,
+  "reason": "fonte com Content ID (v2)",
+  "at": "2026-12-23T16:19:39.315626+00:00"
+ },
+ {
+  "source_id": "PQxFL6Ce-XM",
+  "rejected": true,
+  "reason": "The video is a scripted brand commercial for Titan Watches rather than authentic real-life footage.",
+  "at": "2026-12-23T16:21:06.051569+00:00"
+ },
+ {
+  "source_id": "l4h_2vBVwUA",
+  "rejected": true,
+  "reason": "The video is a TV news broadcast segment from NBC News featuring news anchors, reporter narration, and station logos/lower-thirds.",
+  "at": "2026-12-23T16:21:56.943542+00:00"
  }
 ]
