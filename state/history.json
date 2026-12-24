@@ -360,5 +360,40 @@
     "selfDeclaredMadeForKids": false
    }
   }
+ },
+ {
+  "source_id": "KJnmhdixSBs",
+  "rejected": true,
+  "reason": "The video is a news report produced by a TV news station (PIX11 News) featuring station graphics, logos, and news reporter narration.",
+  "at": "2026-12-24T12:58:44.867979+00:00"
+ },
+ {
+  "source_id": "TgT33Ud7Hs8",
+  "rejected": true,
+  "reason": "The video is a broadcast news segment uploaded by a TV news station (WSOC-TV) featuring studio anchors and news graphics.",
+  "at": "2026-12-24T13:01:26.863368+00:00"
+ },
+ {
+  "variant": "v2",
+  "source_id": "OT1R28Bho-M",
+  "source_title": "This is the saddest thing I've ever seen! Stranded father left alone with no help 😢",
+  "source_channel": "Matthew Parker",
+  "source_views": 3152106,
+  "title": "He Found a Crying Dad and Kids on the Roadside. What He Did Next...",
+  "length": 55.9,
+  "at": "2026-12-24T13:11:15.045246+00:00",
+  "file": "20261224-1303-OT1R28Bho-M.mp4",
+  "youtube": {
+   "id": "qq-0ySVbXhg",
+   "url": "https://youtube.com/shorts/qq-0ySVbXhg",
+   "status": {
+    "uploadStatus": "uploaded",
+    "privacyStatus": "public",
+    "license": "youtube",
+    "embeddable": true,
+    "publicStatsViewable": true,
+    "selfDeclaredMadeForKids": false
+   }
+  }
  }
 ]
