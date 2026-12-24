@@ -570,5 +570,137 @@
 "likes": 0,
 "comments": 0,
 "privacy": "public"
+},
+{
+"at": "2026-12-24T01:49+00:00",
+"video": "4DTJgLYH_E4",
+"variant": "v1",
+"source": "USA TODAY",
+"age_h": 52.8,
+"views": 1408,
+"likes": 64,
+"comments": 0,
+"privacy": "public"
+},
+{
+"at": "2026-12-24T01:49+00:00",
+"video": "m8RrSDcA-Ak",
+"variant": "v1",
+"source": "Rumble Viral",
+"age_h": 47.7,
+"views": 523,
+"likes": 16,
+"comments": 1,
+"privacy": "public"
+},
+{
+"at": "2026-12-24T01:49+00:00",
+"video": "x38mRqWWe6M",
+"variant": "v1",
+"source": "TheEllenShow",
+"age_h": 42.2,
+"views": 2063,
+"likes": 22,
+"comments": 1,
+"privacy": "public"
+},
+{
+"at": "2026-12-24T01:49+00:00",
+"video": "NtS3MFuJb_o",
+"variant": "v1",
+"source": "Inside Edition",
+"age_h": 35.5,
+"views": 1479,
+"likes": 40,
+"comments": 0,
+"privacy": "public"
+},
+{
+"at": "2026-12-24T01:49+00:00",
+"video": "GpiofsW2MuA",
+"variant": "v1",
+"source": "Julien Cohen",
+"age_h": 32.0,
+"views": 212,
+"likes": 3,
+"comments": 0,
+"privacy": "public"
+},
+{
+"at": "2026-12-24T01:49+00:00",
+"video": "ebrrBkR9EZ4",
+"variant": "v1",
+"source": "Inside Edition",
+"age_h": 27.3,
+"views": 45,
+"likes": 2,
+"comments": 0,
+"privacy": "public"
+},
+{
+"at": "2026-12-24T01:49+00:00",
+"video": "dzPTf5S0V3U",
+"variant": "v1",
+"source": "FOX 2 St. Louis",
+"age_h": 24.2,
+"views": 1375,
+"likes": 49,
+"comments": 2,
+"privacy": "public"
+},
+{
+"at": "2026-12-24T01:49+00:00",
+"video": "4r82SdXMAA0",
+"variant": "v1",
+"source": "Inside Edition",
+"age_h": 18.5,
+"views": 1362,
+"likes": 49,
+"comments": 1,
+"privacy": "public"
+},
+{
+"at": "2026-12-24T01:49+00:00",
+"video": "OKC54XX-w7I",
+"variant": "v1",
+"source": "Inside Edition",
+"age_h": 12.3,
+"views": 1283,
+"likes": 33,
+"comments": 0,
+"privacy": "public"
+},
+{
+"at": "2026-12-24T01:49+00:00",
+"video": "ob0GFWv_X8c",
+"variant": "v2",
+"source": "Bethany Bronson",
+"age_h": 8.1,
+"views": 31,
+"likes": 1,
+"comments": 0,
+"privacy": "public"
+},
+{
+"at": "2026-12-24T01:49+00:00",
+"video": "khd2GV3Yc4g",
+"variant": "v2",
+"source": "Sweet Buffalo",
+"age_h": 3.6,
+"views": 4,
+"likes": 0,
+"comments": 0,
+"privacy": "public"
+},
+{
+"at": "2026-12-24T01:49+00:00",
+"video": "tAwjQ_LGrPg",
+"variant": "v2",
+"source": "Leatherneck Reconnect",
+"age_h": 0.2,
+"views": 0,
+"likes": 0,
+"comments": 0,
+"privacy": "public"
 }
 ]
