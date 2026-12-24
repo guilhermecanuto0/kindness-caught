@@ -395,5 +395,35 @@
     "selfDeclaredMadeForKids": false
    }
   }
+ },
+ {
+  "source_id": "vtTEVAGCgHM",
+  "rejected": true,
+  "reason": "The video is an official clip from a TV network show (Nightwatch on A&E), which violates the policy against using TV network footage.",
+  "at": "2026-12-24T17:29:09.978116+00:00"
+ },
+ {
+  "source_id": "SwuZk3YDRT8",
+  "rejected": true,
+  "reason": "The video depicts a violent assault on a police officer and comes from a third-party aggregation channel with a visible watermark.",
+  "at": "2026-12-24T17:30:16.896505+00:00"
+ },
+ {
+  "source_id": "MX-Nj539cY0",
+  "rejected": true,
+  "reason": "The source video is uploaded by a TV network (The X Factor UK) and includes network branding, logos, and studio interview/audition segments.",
+  "at": "2026-12-24T17:32:36.833148+00:00"
+ },
+ {
+  "source_id": "xy4BZNFnf90",
+  "rejected": true,
+  "reason": "This video is a staged television social experiment featuring actors from ABC's 'What Would You Do?' program.",
+  "at": "2026-12-24T17:36:32.912102+00:00"
+ },
+ {
+  "source_id": "ZDnKPgDdlPk",
+  "rejected": true,
+  "reason": "The video was uploaded by Happily (T&T Creative Media), a viral licensing agency, with burned-in subtitles, logo graphics, and interview segments throughout.",
+  "at": "2026-12-24T17:40:42.168630+00:00"
  }
 ]
