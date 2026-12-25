@@ -1923,5 +1923,170 @@
 "likes": 0,
 "comments": 0,
 "privacy": "public"
+},
+{
+"at": "2026-12-25T07:46+00:00",
+"video": "4DTJgLYH_E4",
+"variant": "v1",
+"source": "USA TODAY",
+"age_h": 82.8,
+"views": 1420,
+"likes": 64,
+"comments": 0,
+"privacy": "public"
+},
+{
+"at": "2026-12-25T07:46+00:00",
+"video": "m8RrSDcA-Ak",
+"variant": "v1",
+"source": "Rumble Viral",
+"age_h": 77.7,
+"views": 527,
+"likes": 16,
+"comments": 1,
+"privacy": "public"
+},
+{
+"at": "2026-12-25T07:46+00:00",
+"video": "x38mRqWWe6M",
+"variant": "v1",
+"source": "TheEllenShow",
+"age_h": 72.2,
+"views": 2097,
+"likes": 22,
+"comments": 1,
+"privacy": "public"
+},
+{
+"at": "2026-12-25T07:46+00:00",
+"video": "NtS3MFuJb_o",
+"variant": "v1",
+"source": "Inside Edition",
+"age_h": 65.5,
+"views": 1505,
+"likes": 41,
+"comments": 0,
+"privacy": "public"
+},
+{
+"at": "2026-12-25T07:46+00:00",
+"video": "GpiofsW2MuA",
+"variant": "v1",
+"source": "Julien Cohen",
+"age_h": 61.9,
+"views": 282,
+"likes": 2,
+"comments": 0,
+"privacy": "public"
+},
+{
+"at": "2026-12-25T07:46+00:00",
+"video": "ebrrBkR9EZ4",
+"variant": "v1",
+"source": "Inside Edition",
+"age_h": 57.3,
+"views": 71,
+"likes": 2,
+"comments": 0,
+"privacy": "public"
+},
+{
+"at": "2026-12-25T07:46+00:00",
+"video": "dzPTf5S0V3U",
+"variant": "v1",
+"source": "FOX 2 St. Louis",
+"age_h": 54.1,
+"views": 1381,
+"likes": 49,
+"comments": 2,
+"privacy": "public"
+},
+{
+"at": "2026-12-25T07:46+00:00",
+"video": "4r82SdXMAA0",
+"variant": "v1",
+"source": "Inside Edition",
+"age_h": 48.5,
+"views": 1429,
+"likes": 51,
+"comments": 1,
+"privacy": "public"
+},
+{
+"at": "2026-12-25T07:46+00:00",
+"video": "OKC54XX-w7I",
+"variant": "v1",
+"source": "Inside Edition",
+"age_h": 42.3,
+"views": 1421,
+"likes": 32,
+"comments": 1,
+"privacy": "public"
+},
+{
+"at": "2026-12-25T07:46+00:00",
+"video": "ob0GFWv_X8c",
+"variant": "v2",
+"source": "Bethany Bronson",
+"age_h": 38.1,
+"views": 195,
+"likes": 2,
+"comments": 0,
+"privacy": "public"
+},
+{
+"at": "2026-12-25T07:46+00:00",
+"video": "khd2GV3Yc4g",
+"variant": "v2",
+"source": "Sweet Buffalo",
+"age_h": 33.6,
+"views": 76,
+"likes": 1,
+"comments": 0,
+"privacy": "public"
+},
+{
+"at": "2026-12-25T07:46+00:00",
+"video": "tAwjQ_LGrPg",
+"variant": "v2",
+"source": "Leatherneck Reconnect",
+"age_h": 30.2,
+"views": 283,
+"likes": 4,
+"comments": 0,
+"privacy": "public"
+},
+{
+"at": "2026-12-25T07:46+00:00",
+"video": "F65Pkrr2dYQ",
+"variant": "v2",
+"source": "Humankind",
+"age_h": 24.4,
+"views": 10,
+"likes": 0,
+"comments": 0,
+"privacy": "public"
+},
+{
+"at": "2026-12-25T07:46+00:00",
+"video": "qq-0ySVbXhg",
+"variant": "v2",
+"source": "Matthew Parker",
+"age_h": 18.6,
+"views": 17,
+"likes": 0,
+"comments": 0,
+"privacy": "public"
+},
+{
+"at": "2026-12-25T07:46+00:00",
+"video": "Liv23zCgia8",
+"variant": "v3",
+"source": "T H",
+"age_h": 0.0,
+"views": 0,
+"likes": 0,
+"comments": 0,
+"privacy": "public"
 }
 ]

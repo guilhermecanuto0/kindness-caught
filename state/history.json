@@ -473,5 +473,28 @@
   "rejected": true,
   "reason": "The source video contains ViralHog watermark and licensing attribution from a major animal media channel (The Dodo), failing our source requirements.",
   "at": "2026-12-25T01:48:52.821271+00:00"
+ },
+ {
+  "variant": "v3",
+  "source_id": "sbdpLNAZphc",
+  "source_title": "Christmas Puppy Surprise leaves kids in tears",
+  "source_channel": "T H",
+  "source_views": 8426321,
+  "title": "Kids thought getting a puppy was impossible... then this happened 🥺",
+  "length": 34.5,
+  "at": "2026-12-25T07:46:22.322025+00:00",
+  "file": "20261225-0741-sbdpLNAZphc.mp4",
+  "youtube": {
+   "id": "Liv23zCgia8",
+   "url": "https://youtube.com/shorts/Liv23zCgia8",
+   "status": {
+    "uploadStatus": "uploaded",
+    "privacyStatus": "public",
+    "license": "youtube",
+    "embeddable": true,
+    "publicStatsViewable": true,
+    "selfDeclaredMadeForKids": false
+   }
+  }
  }
 ]
