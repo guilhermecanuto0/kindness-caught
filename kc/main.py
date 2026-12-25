@@ -91,6 +91,17 @@ def run_once(force_id=None, dry=False, max_tries=5):
         done |= {v for v, x in tri.items() if not x.get("ok")}
         # aprovados na triagem primeiro (mais antigos antes), depois os ainda não julgados
         its = [v for v in stock.items() if v not in done]
+        pool = lambda v: tri.get(v, {}).get("pool", "nocid")
+        if C.VARIANT == "v1":
+            v1 = [v for v in its if pool(v) == "v1" and tri[v].get("ok")]
+            if v1:
+                its = v1
+            else:
+                C.VARIANT, C.NO_CID = C.alternate_variant(hist), True
+                print("sem fonte de TV aprovada para o controle v1: segue com", C.VARIANT)
+        if C.VARIANT != "v1":
+            its = [v for v in its if pool(v) != "v1"]
+        print("variante desta rodada:", C.VARIANT)
         cands = [{"id": v} for v in sorted(its, key=lambda v: 0 if tri.get(v, {}).get("ok") else 1)]
     else:
         cands = discover.candidates(hist)

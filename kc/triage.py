@@ -23,13 +23,17 @@ def run(limit=40):
     print(f"{len(todo)} vídeos para julgar")
     for vid in todo:
         wd = os.path.join(C.WORK, vid)
-        meta = {}
+        meta, pool = {}, "nocid"
         now = dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes")
         try:
             src, proxy, meta = get_source(vid, wd)
-            if C.NO_CID and C.is_media(meta.get("channel") or meta.get("uploader") or ""):
+            media = C.is_media(meta.get("channel") or meta.get("uploader") or "")
+            if media and not C.test_active():
                 ok, why = False, "fonte com Content ID"
             else:
+                # fonte de TV vira estoque do controle v1 (julgada com as regras do v1); o resto, regras do v2/v3
+                pool = "v1" if media else "nocid"
+                C.VARIANT, C.NO_CID = ("v1", False) if media else ("v2", True)
                 plan = writer.write(proxy, meta)
                 ok, why = writer.validate(plan, meta.get("duration") or render.probe(src)[2])
                 why = str(why if not ok else (plan.get("reason") or "ok"))
@@ -40,7 +44,7 @@ def run(limit=40):
             continue  # erro de leitura não é recusa: o vídeo continua no estoque
         finally:
             shutil.rmtree(wd, ignore_errors=True)
-        t[vid] = {"ok": ok, "reason": why[:200], "at": now, "title": (meta or {}).get("title")}
+        t[vid] = {"ok": ok, "reason": why[:200], "at": now, "title": (meta or {}).get("title"), "pool": pool}
         print(("✔" if ok else "✘"), vid, why[:120], flush=True)
         if not ok:
             stock.remove(vid)

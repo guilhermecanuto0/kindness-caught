@@ -101,7 +101,20 @@ def fill(target=TARGET):
     if need <= 0:
         return
     used = hist + [{"source_id": v} for v in have] + [{"source_id": v} for v in tri]
-    cands = discover.candidates(used, all_queries=need > 8, per=30 if need > 8 else None)
+    # uma busca só, sem filtro de emissora; depois separa: fontes de quem filmou (estoque normal) e, durante o teste,
+    # até 3 fontes de TV aprovadas para o controle v1 (1 post por dia)
+    C.NO_CID, C.MIN_VIEWS = False, C.MIN_VIEWS_NO_CID
+    allc = discover.candidates(used, all_queries=need > 8, per=30 if need > 8 else None)
+    C.NO_CID = True
+    media = [c for c in allc if C.is_media(c.get("channel") or "")]
+    cands = [c for c in allc if not C.is_media(c.get("channel") or "")]
+    if C.test_active():
+        v1_ok = sum(1 for v in have if tri.get(v, {}).get("pool") == "v1" and tri[v].get("ok"))
+        v1_new = sum(1 for v in have if v not in tri)  # ainda sem julgar: pode ser de TV
+        want = max(0, 3 - v1_ok - min(v1_new, 1))
+        pick = [c for c in sorted(media, key=lambda c: -c["views"]) if c["views"] >= 1_000_000][:want]
+        cands = pick + cands
+        print(f"controle v1: {v1_ok} aprovados, baixando {len(pick)} de TV")
     print(f"{len(cands)} candidatos novos")
     # 25/12: 60 downloads seguidos fizeram o YouTube pedir login ("confirm you're not a bot") neste Mac.
     # Não contornamos (sem cookies/proxy): no máximo 15 por reposição, e paramos no primeiro aviso.

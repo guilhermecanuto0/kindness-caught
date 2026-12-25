@@ -65,8 +65,10 @@ MEDIA_RULE = """- it was uploaded by, or is mainly footage from, a TV network, n
   (news lower-thirds/station logos, studio shots, Jukin/ViralHog/Rumble/Storyful/Newsflare watermarks). We only use
   footage posted by the people who filmed it (doorbell/dashcam/phone/GoPro owners) or public bodycam releases.
 """
-PROMPT = PROMPT_BASE.replace("{media_rule}", MEDIA_RULE if C.NO_CID else "").replace(
-    "{style_rules}", V2_STYLE if C.VARIANT == "v2" else V1_STYLE)
+def prompt():
+    """Lido na hora: a variante pode mudar dentro da rodada (controle v1 sem estoque, triagem por fonte)."""
+    return PROMPT_BASE.replace("{media_rule}", MEDIA_RULE if C.NO_CID else "").replace(
+        "{style_rules}", V2_STYLE if C.VARIANT == "v2" else V1_STYLE)
 
 
 def _key():
@@ -136,12 +138,12 @@ def write(video_path, meta):
             f"Description:\n{(meta.get('description') or '')[:3000]}")
     vid = {"file_data": {"mime_type": "video/mp4", "file_uri": f["uri"]}}
     try:
-        plan = _generate([vid, {"text": PROMPT + "\n\n" + info}])
+        plan = _generate([vid, {"text": prompt() + "\n\n" + info}])
         if plan.get("ok") and words(plan) < 95:
             print(f"roteiro curto ({words(plan)} palavras), pedindo de novo", flush=True)
             fix = (f"\n\nYOUR PREVIOUS ANSWER WAS TOO SHORT ({words(plan)} words). The voiceover MUST have 110-150 words "
                    "in 7-9 beats. Tell the story in more detail using only real facts. Answer again with the full JSON.")
-            plan2 = _generate([vid, {"text": PROMPT + "\n\n" + info + fix}])
+            plan2 = _generate([vid, {"text": prompt() + "\n\n" + info + fix}])
             if words(plan2) > words(plan):
                 plan = plan2
         return plan
