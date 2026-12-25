@@ -425,5 +425,35 @@
   "rejected": true,
   "reason": "The video was uploaded by Happily (T&T Creative Media), a viral licensing agency, with burned-in subtitles, logo graphics, and interview segments throughout.",
   "at": "2026-12-24T17:40:42.168630+00:00"
+ },
+ {
+  "source_id": "3WR7Gt0lNHY",
+  "rejected": true,
+  "reason": "The video is a third-party re-upload with burned-in Facebook watermarks, title cards, and hardcoded subtitles throughout the footage.",
+  "at": "2026-12-25T01:28:32.784750+00:00"
+ },
+ {
+  "source_id": "vahi77oOsK4",
+  "rejected": true,
+  "reason": "This video is a compilation of ten separate, unrelated stories, which violates the single-story rule.",
+  "at": "2026-12-25T01:31:19.443815+00:00"
+ },
+ {
+  "source_id": "kP5lzEKcCX8",
+  "rejected": true,
+  "reason": "Uploaded by a viral media company (The Dodo) and licensed via JukinVideo, rather than posted directly by the person who filmed it.",
+  "at": "2026-12-25T01:32:56.199489+00:00"
+ },
+ {
+  "source_id": "vL7v638jC64",
+  "rejected": true,
+  "reason": "This video was produced and uploaded by a TV news network (ABC15 Arizona) and consists of a news broadcast with studio anchors, station logos, and lower-third graphics.",
+  "at": "2026-12-25T01:35:42.079525+00:00"
+ },
+ {
+  "source_id": "QaLrZ_yau_w",
+  "rejected": true,
+  "reason": "The video is a compilation of several unrelated clips of different soldiers and dogs rather than a single continuous story.",
+  "at": "2026-12-25T01:37:35.061496+00:00"
  }
 ]
