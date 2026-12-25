@@ -65,7 +65,7 @@ MEDIA_RULE = """- it was uploaded by, or is mainly footage from, a TV network, n
   (news lower-thirds/station logos, studio shots, Jukin/ViralHog/Rumble/Storyful/Newsflare watermarks). We only use
   footage posted by the people who filmed it (doorbell/dashcam/phone/GoPro owners) or public bodycam releases.
 """
-PROMPT = PROMPT_BASE.replace("{media_rule}", MEDIA_RULE if C.VARIANT == "v2" else "").replace(
+PROMPT = PROMPT_BASE.replace("{media_rule}", MEDIA_RULE if C.NO_CID else "").replace(
     "{style_rules}", V2_STYLE if C.VARIANT == "v2" else V1_STYLE)
 
 

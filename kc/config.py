@@ -39,7 +39,20 @@ QUERIES_PER_RUN = 6
 
 # Teste A/B iniciado em 23/12 (usuário: "aplica os dois pra período de teste", análise em 48h).
 # v1 = narração sobre o vídeo; v2 = fontes sem Content ID + roteiro mais transformado (gancho e fecho do canal).
-VARIANT = os.environ.get("KC_VARIANT", "v2")
+# 25/12: v2 derrubou o alcance (gancho genérico?). Agora alterna a cada post, as duas com fontes sem Content ID:
+# v2 = gancho/fecho na voz do canal; v3 = gancho antigo, que descreve a cena. Separa o efeito do gancho do efeito da fonte.
+def _next_variant():
+    import json as _j
+    try:
+        h = _j.load(open(os.path.join(ROOT, "state", "history.json")))
+        last = next((r.get("variant") for r in reversed(h) if r.get("youtube") and r.get("variant") in ("v2", "v3")), "v2")
+    except Exception:
+        last = "v2"
+    return "v3" if last == "v2" else "v2"
+
+
+VARIANT = os.environ.get("KC_VARIANT") or _next_variant()
+NO_CID = VARIANT in ("v2", "v3")  # filtro de emissoras/agências ligado
 # Canais que reivindicam (Content ID) ou licenciam vídeos virais: emissoras, jornais, programas de TV e agências.
 MEDIA = re.compile(r"\bnews\b|\btv\b|television|inside edition|usa today|\babc\b|\bnbc\b|\bcbs\b|\bfox\b|\bcnn\b|\bbbc\b|"
                    r"\bsky\b|good morning america|today show|^today$|daily mail|the sun\b|guardian|telegraph|independent|people\b|"

@@ -30,7 +30,7 @@ def candidates(history):
                 continue
             if SKIP.search(e.get("title") or ""):
                 continue
-            if C.VARIANT == "v2" and C.is_media(e.get("channel") or e.get("uploader") or ""):
+            if C.NO_CID and C.is_media(e.get("channel") or e.get("uploader") or ""):
                 continue  # emissora/agência: Content ID leva a receita
             if e.get("live_status") in ("is_live", "is_upcoming"):
                 continue

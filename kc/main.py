@@ -103,7 +103,7 @@ def run_once(force_id=None, dry=False, max_tries=5):
         try:
             src, proxy, meta = get_source(vid, wd)
             print(f"   {meta.get('view_count') or 0:,} views | {meta.get('title')} | canal: {meta.get('channel')}", flush=True)
-            if C.VARIANT == "v2" and C.is_media(meta.get("channel") or meta.get("uploader") or ""):
+            if C.NO_CID and C.is_media(meta.get("channel") or meta.get("uploader") or ""):
                 print("recusado: canal de emissora/agência (Content ID)")
                 hist.append({"source_id": vid, "rejected": True, "reason": "fonte com Content ID (v2)",
                              "at": dt.datetime.now(dt.timezone.utc).isoformat()})
