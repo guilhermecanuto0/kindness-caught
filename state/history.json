@@ -542,5 +542,28 @@
     "selfDeclaredMadeForKids": false
    }
   }
+ },
+ {
+  "variant": "v2",
+  "source_id": "704KaG7KWe8",
+  "source_title": "Dad surprises kids.",
+  "source_channel": "terry blaylock",
+  "source_views": 27766807,
+  "title": "Dad Sneaks Behind Kids and Crashing Their Dance",
+  "length": 40.1,
+  "at": "2026-12-25T22:03:37.208964+00:00",
+  "file": "20261225-2156-704KaG7KWe8.mp4",
+  "youtube": {
+   "id": "C3UjAH-efDY",
+   "url": "https://youtube.com/shorts/C3UjAH-efDY",
+   "status": {
+    "uploadStatus": "uploaded",
+    "privacyStatus": "public",
+    "license": "youtube",
+    "embeddable": true,
+    "publicStatsViewable": true,
+    "selfDeclaredMadeForKids": false
+   }
+  }
  }
 ]
