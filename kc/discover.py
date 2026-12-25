@@ -30,11 +30,13 @@ def candidates(history, all_queries=False, per=None):
                 continue
             if SKIP.search(e.get("title") or ""):
                 continue
+            if C.is_big(e.get("channel") or e.get("uploader") or "", e.get("title") or ""):
+                continue  # criador gigante/marca/clube: Content ID e cópia sem distribuição
             if C.NO_CID and C.is_media(e.get("channel") or e.get("uploader") or ""):
                 continue  # emissora/agência: Content ID leva a receita
             if e.get("live_status") in ("is_live", "is_upcoming"):
                 continue
             out.append({"id": vid, "title": e.get("title", ""), "channel": e.get("channel") or e.get("uploader") or "",
                         "views": views, "duration": dur, "query": q})
-    out.sort(key=lambda x: -x["views"])
+    out.sort(key=lambda x: (-C.story_score(x["title"]), -x["views"]))  # herói/salvamento primeiro
     return out

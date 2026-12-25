@@ -81,7 +81,7 @@ def run_once(force_id=None, dry=False, max_tries=5):
             gap = dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(max(posts))
             if gap < dt.timedelta(minutes=150):
                 print(f"último post há {int(gap.total_seconds() // 60)} min: agendamento atrasado, pulando")
-                return
+                return "pulado"
     from_stock = os.environ.get("KC_SOURCE", "stock") == "stock"
     if force_id:
         cands = [{"id": force_id}]
@@ -102,7 +102,9 @@ def run_once(force_id=None, dry=False, max_tries=5):
         if C.VARIANT != "v1":
             its = [v for v in its if pool(v) != "v1"]
         print("variante desta rodada:", C.VARIANT)
-        cands = [{"id": v} for v in sorted(its, key=lambda v: 0 if tri.get(v, {}).get("ok") else 1)]
+        # aprovados primeiro; entre eles, histórias de herói/salvamento antes das de surpresa/reencontro
+        cands = [{"id": v} for v in sorted(its, key=lambda v: (0 if tri.get(v, {}).get("ok") else 1,
+                                                                 -C.story_score(tri.get(v, {}).get("title") or "")))]
     else:
         cands = discover.candidates(hist)
     print(f"{len(cands)} candidatos" + (" no estoque" if from_stock else ""))
@@ -118,6 +120,15 @@ def run_once(force_id=None, dry=False, max_tries=5):
         try:
             src, proxy, meta = get_source(vid, wd)
             print(f"   {meta.get('view_count') or 0:,} views | {meta.get('title')} | canal: {meta.get('channel')}", flush=True)
+            if C.is_big(meta.get("channel") or meta.get("uploader") or "", meta.get("title") or ""):
+                print("recusado: criador grande ou marca (Content ID)")
+                hist.append({"source_id": vid, "rejected": True, "reason": "criador grande ou marca",
+                             "at": dt.datetime.now(dt.timezone.utc).isoformat()})
+                save_history(hist)
+                if from_stock and not dry:
+                    stock.remove(vid)
+                shutil.rmtree(wd, ignore_errors=True)
+                continue
             if C.NO_CID and C.is_media(meta.get("channel") or meta.get("uploader") or ""):
                 print("recusado: canal de emissora/agência (Content ID)")
                 hist.append({"source_id": vid, "rejected": True, "reason": "fonte com Content ID (v2)",

@@ -28,7 +28,9 @@ def run(limit=40):
         try:
             src, proxy, meta = get_source(vid, wd)
             media = C.is_media(meta.get("channel") or meta.get("uploader") or "")
-            if media and not C.test_active():
+            if C.is_big(meta.get("channel") or meta.get("uploader") or "", meta.get("title") or ""):
+                ok, why = False, "criador grande ou marca (Content ID)"
+            elif media and not C.test_active():
                 ok, why = False, "fonte com Content ID"
             else:
                 # fonte de TV vira estoque do controle v1 (julgada com as regras do v1); o resto, regras do v2/v3

@@ -15,7 +15,6 @@ QUERIES = [
     "police officer kindness bodycam",
     "doorbell camera kindness delivery driver",
     "teacher surprises student emotional",
-    "soldier surprise homecoming family",
     "dog reunited with owner emotional",
     "homeless man kindness stranger",
     "kid gives to homeless viral",
@@ -26,17 +25,23 @@ QUERIES = [
     "heartwarming moment caught on camera",
     "faith in humanity restored video",
     "rescue caught on camera hero",
-    "surprise gift emotional reaction viral",
     "ring camera kindness neighbor",
     "my doorbell camera caught delivery driver",
     "caught on my dashcam stranger helped",
-    "filmed my dad surprise reaction",
-    "surprised my mom with",
-    "my son surprised",
     "stranger paid for my",
     "dashcam good samaritan helps",
     "bodycam officer helps family",
     "security camera kindness stranger",
+    "man saves child caught on camera",
+    "stranger saves woman caught on camera",
+    "teen saves life caught on camera",
+    "driver stops to help caught on camera",
+    "lifeguard rescue caught on camera",
+    "neighbor saves family from fire",
+    "stranger saves dog caught on camera",
+    "hero stops runaway car",
+    "customer saves choking",
+    "people lift car to save",
 ]
 SEARCH_PER_QUERY = 15
 MIN_VIEWS = 1_000_000          # estrutura viral comprovada
@@ -90,12 +95,33 @@ NO_CID = VARIANT in ("v2", "v3")  # filtro de emissoras/agências ligado (v1 = c
 MEDIA = re.compile(r"\bnews\b|\btv\b|television|inside edition|usa today|\babc\b|\bnbc\b|\bcbs\b|\bfox\b|\bcnn\b|\bbbc\b|"
                    r"\bsky\b|good morning america|today show|^today$|daily mail|the sun\b|guardian|telegraph|independent|people\b|"
                    r"buzzfeed|ladbible|unilad|storyful|jukin|viralhog|newsflare|rumble|caters|\bgma\b|steve harvey|ellen|"
-                   r"kelly clarkson|tonight show|late show|the dodo|happily|\ba&e\b|x factor|got talent|\bitv\b|\babc\d+|what would you do|dodo", re.I)
+                   r"kelly clarkson|tonight show|late show|the dodo|happily|\ba&e\b|x factor|got talent|\bitv\b|\babc\d+|what would you do|dodo|we love animals|newsner", re.I)
 CALLSIGN = re.compile(r"\b[KW][A-Z]{2,3}\b")  # emissoras locais dos EUA (KHOU, WCVB...), só em maiúsculas
 
 
+# Criadores gigantes, marcas e clubes/universidades: têm Content ID e o YouTube não distribui a cópia (0 views em 8h).
+BIG = re.compile(r"mr\s?beast|beast philanthropy|\bring\b|ring ?tv|3run|\bathletics\b|tigers\b|\bfc\b|football club|\bnfl\b|"
+                 r"\bnba\b|\bmlb\b|\bnhl\b|\bufc\b|\bwwe\b|espn|premier league|bleacher|university|college|\bsports\b|"
+                 r"dude perfect|ryan trahan|airrack|zach king|jimmy darts|unspeakable|sidemen|ksi\b", re.I)
+
+
+def is_big(channel, title=""):
+    return bool(BIG.search(channel or "")) or bool(re.search(r"mr\s?beast|ring video doorbell|\| ?ring", title or "", re.I))
+
+
 def is_media(channel):
-    return bool(channel) and bool(MEDIA.search(channel) or CALLSIGN.search(channel))
+    return bool(channel) and bool(MEDIA.search(channel) or CALLSIGN.search(channel) or BIG.search(channel))
+
+
+# Histórias de herói/salvamento seguraram ~1.400 views; surpresas e reencontros ficaram abaixo de 300.
+HERO = re.compile(r"\bsav(e|es|ed|ing)\b|rescu|hero|good samaritan|helps?\b|helped|helping|stranger|pa(y|ys|id) for|"
+                  r"homeless|firefighter|officer|police|driver|neighbor|lifeguard|bodycam|dashcam|doorbell|stops? |runaway|"
+                  r"choking|drowning|fire\b|kindness|honest", re.I)
+SURPRISE = re.compile(r"surpris|reunit|homecoming|returns? home|after \d+ (months|years)|dream car|birthday|proposal|iphone", re.I)
+
+
+def story_score(title):
+    return (2 if HERO.search(title or "") else 0) - (1 if SURPRISE.search(title or "") else 0)
 
 # Agenda (horário de Nova York): melhores janelas para Shorts/Reels nos EUA.
 SLOTS_ET = ["07:30", "12:00", "16:30", "20:00"]
