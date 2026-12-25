@@ -169,7 +169,7 @@ Answer ONLY JSON:
 def qa(sheet_path):
     import base64
     img = base64.b64encode(open(sheet_path, "rb").read()).decode()
-    return _generate([{"inline_data": {"mime_type": "image/jpeg", "data": img}}, {"text": QA_PROMPT}])
+    return _generate([{"inline_data": {"mime_type": "image/jpeg", "data": img}}, {"text": QA_PROMPT_BASE}])
 
 
 def _sec(v):
