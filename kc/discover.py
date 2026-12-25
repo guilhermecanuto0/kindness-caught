@@ -1,7 +1,7 @@
 """Busca candidatos: vídeos reais com muitas views que ainda não usamos."""
 import json, random, re, subprocess
 
-SKIP = re.compile(r"compilation|reunions|moments that|most heartwarming|\b\d+ incredible|\bbest of\b|random acts|\btop \d|\b\d+ (acts|times|moments|people)|#\d|dhar mann|prank|social experiment|movie|trailer|animated", re.I)
+SKIP = re.compile(r"official (music )?video|music video|lyric|\bft\.|\bfeat\.|sketch|skit|key (&|and) peele|short film|commercial|\bad\b|\bai\b|animated|cartoon|reenact|social experiment|compilation|reunions|moments that|most heartwarming|\b\d+ incredible|\bbest of\b|random acts|\btop \d|\b\d+ (acts|times|moments|people)|#\d|dhar mann|prank|social experiment|movie|trailer|animated", re.I)
 from . import config as C
 
 

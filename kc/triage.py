@@ -32,11 +32,12 @@ def run(limit=40):
             else:
                 plan = writer.write(proxy, meta)
                 ok, why = writer.validate(plan, meta.get("duration") or render.probe(src)[2])
-                why = why if not ok else (plan.get("reason") or "ok")
+                why = str(why if not ok else (plan.get("reason") or "ok"))
         except Exception as e:
             if "Gemini indisponível" in str(e):
                 print("Gemini sem cota: paro aqui"); break
-            ok, why = False, f"erro: {str(e)[:150]}"
+            print("⚠", vid, "erro, fica para a próxima:", str(e)[:120], flush=True)
+            continue  # erro de leitura não é recusa: o vídeo continua no estoque
         finally:
             shutil.rmtree(wd, ignore_errors=True)
         t[vid] = {"ok": ok, "reason": why[:200], "at": now, "title": (meta or {}).get("title")}
