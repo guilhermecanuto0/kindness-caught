@@ -126,7 +126,7 @@ def _generate(parts, json_out=True):
 
 
 def words(plan):
-    return sum(len(b.get("text", "").split()) for b in plan.get("beats") or [])
+    return sum(len(str(b.get("text") or "").split()) for b in plan.get("beats") or [] if isinstance(b, dict))
 
 
 def write(video_path, meta):

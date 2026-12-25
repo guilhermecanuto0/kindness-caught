@@ -103,6 +103,9 @@ def fill(target=TARGET):
     used = hist + [{"source_id": v} for v in have] + [{"source_id": v} for v in tri]
     cands = discover.candidates(used, all_queries=need > 8, per=30 if need > 8 else None)
     print(f"{len(cands)} candidatos novos")
+    # 25/12: 60 downloads seguidos fizeram o YouTube pedir login ("confirm you're not a bot") neste Mac.
+    # Não contornamos (sem cookies/proxy): no máximo 15 por reposição, e paramos no primeiro aviso.
+    need = min(need, int(os.environ.get("KC_FILL_MAX", "15")))
     with tempfile.TemporaryDirectory() as wd:
         for c in cands:
             if need <= 0:
@@ -116,6 +119,9 @@ def fill(target=TARGET):
                 print(f"+ {c['id']} | {c['views']:,} views | {c['title'][:70]}", flush=True)
             except Exception as e:
                 print(f"x {c['id']}: {str(e)[:150]}", flush=True)
+                if "not a bot" in str(e) or "--cookies" in str(e):
+                    print("YouTube pediu login: paro e tento na próxima reposição", flush=True)
+                    break
             for f in os.listdir(wd):
                 os.remove(os.path.join(wd, f))
     # o GitHub julga os novos (tem a chave do Gemini) e tira os recusados; a próxima reposição completa o que faltar
