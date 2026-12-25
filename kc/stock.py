@@ -62,8 +62,8 @@ def save_output(paths, keep=24):
 
 
 def remove(vid):
-    for ext in ("mp4", "json"):
-        gh("release", "delete-asset", TAG, f"{vid}.{ext}", "-y", check=False)
+    for ext in ("mp4", "json"):  # "--": IDs do YouTube podem começar com "-" e virariam opção do gh
+        subprocess.run(["gh", "release", "delete-asset", "-R", REPO, "-y", "--", TAG, f"{vid}.{ext}"], capture_output=True)
 
 
 def _download(vid, wd):
