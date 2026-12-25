@@ -1,7 +1,7 @@
 """Busca candidatos: vídeos reais com muitas views que ainda não usamos."""
 import json, random, re, subprocess
 
-SKIP = re.compile(r"compilation|random acts|\btop \d|\b\d+ (acts|times|moments|people)|#\d|dhar mann|prank|social experiment|movie|trailer|animated", re.I)
+SKIP = re.compile(r"compilation|reunions|moments that|most heartwarming|\b\d+ incredible|\bbest of\b|random acts|\btop \d|\b\d+ (acts|times|moments|people)|#\d|dhar mann|prank|social experiment|movie|trailer|animated", re.I)
 from . import config as C
 
 
@@ -26,7 +26,7 @@ def candidates(history):
                 continue
             seen.add(vid)
             views, dur = e.get("view_count") or 0, e.get("duration") or 0
-            if views < C.MIN_VIEWS or not (C.MIN_DUR <= dur <= C.MAX_DUR):
+            if views < (C.MIN_VIEWS_NO_CID if C.NO_CID else C.MIN_VIEWS) or not (C.MIN_DUR <= dur <= C.MAX_DUR):
                 continue
             if SKIP.search(e.get("title") or ""):
                 continue

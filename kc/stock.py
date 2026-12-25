@@ -87,7 +87,11 @@ def fill(target=TARGET):
     from . import discover
     hist = json.loads(gh("api", f"repos/{REPO}/contents/state/history.json",
                          "-H", "Accept: application/vnd.github.raw").stdout or "[]")
+    done = {h["source_id"] for h in hist}
     have = items()
+    for v in [v for v in have if v in done]:  # já usado ou recusado (ex.: em rodada de teste): só ocupa lugar
+        remove(v); print("- tirado do estoque (já julgado):", v)
+    have = [v for v in have if v not in done]
     need = target - len(have)
     print(f"estoque: {len(have)} vídeos; faltam {max(0, need)}")
     if need <= 0:

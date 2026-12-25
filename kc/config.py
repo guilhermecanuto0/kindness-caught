@@ -28,12 +28,19 @@ QUERIES = [
     "rescue caught on camera hero",
     "surprise gift emotional reaction viral",
     "ring camera kindness neighbor",
+    "my doorbell camera caught delivery driver",
+    "caught on my dashcam stranger helped",
+    "filmed my dad surprise reaction",
+    "surprised my mom with",
+    "my son surprised",
+    "stranger paid for my",
     "dashcam good samaritan helps",
     "bodycam officer helps family",
     "security camera kindness stranger",
 ]
 SEARCH_PER_QUERY = 15
 MIN_VIEWS = 1_000_000          # estrutura viral comprovada
+MIN_VIEWS_NO_CID = 300_000     # vídeo de quem filmou raramente passa de 1M; 300k ainda é viral comprovado
 MIN_DUR, MAX_DUR = 15, 600     # segundos do vídeo original
 QUERIES_PER_RUN = 6
 
@@ -57,7 +64,7 @@ NO_CID = VARIANT in ("v2", "v3")  # filtro de emissoras/agências ligado
 MEDIA = re.compile(r"\bnews\b|\btv\b|television|inside edition|usa today|\babc\b|\bnbc\b|\bcbs\b|\bfox\b|\bcnn\b|\bbbc\b|"
                    r"\bsky\b|good morning america|today show|^today$|daily mail|the sun\b|guardian|telegraph|independent|people\b|"
                    r"buzzfeed|ladbible|unilad|storyful|jukin|viralhog|newsflare|rumble|caters|\bgma\b|steve harvey|ellen|"
-                   r"kelly clarkson|tonight show|late show", re.I)
+                   r"kelly clarkson|tonight show|late show|the dodo|happily|\ba&e\b|x factor|got talent|\bitv\b|\babc\d+|what would you do|dodo", re.I)
 CALLSIGN = re.compile(r"\b[KW][A-Z]{2,3}\b")  # emissoras locais dos EUA (KHOU, WCVB...), só em maiúsculas
 
 
