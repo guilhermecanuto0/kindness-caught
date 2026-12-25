@@ -87,7 +87,11 @@ def run_once(force_id=None, dry=False, max_tries=5):
         cands = [{"id": force_id}]
     elif from_stock:
         done = {h["source_id"] for h in hist}
-        cands = [{"id": v} for v in stock.items() if v not in done]
+        tri = json.load(open(os.path.join(C.ROOT, "state", "triagem.json"))) if os.path.exists(os.path.join(C.ROOT, "state", "triagem.json")) else {}
+        done |= {v for v, x in tri.items() if not x.get("ok")}
+        # aprovados na triagem primeiro (mais antigos antes), depois os ainda não julgados
+        its = [v for v in stock.items() if v not in done]
+        cands = [{"id": v} for v in sorted(its, key=lambda v: 0 if tri.get(v, {}).get("ok") else 1)]
     else:
         cands = discover.candidates(hist)
     print(f"{len(cands)} candidatos" + (" no estoque" if from_stock else ""))

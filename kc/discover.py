@@ -14,13 +14,13 @@ def _search(q, n):
     return json.loads(r.stdout).get("entries", []) or []
 
 
-def candidates(history):
+def candidates(history, all_queries=False, per=None):
     used = {h["source_id"] for h in history}
     used |= {h["source_id"] for h in history if h.get("rejected")}
-    qs = random.sample(C.QUERIES, min(C.QUERIES_PER_RUN, len(C.QUERIES)))
+    qs = list(C.QUERIES) if all_queries else random.sample(C.QUERIES, min(C.QUERIES_PER_RUN, len(C.QUERIES)))
     seen, out = set(), []
     for q in qs:
-        for e in _search(q, C.SEARCH_PER_QUERY):
+        for e in _search(q, per or C.SEARCH_PER_QUERY):
             vid = e.get("id")
             if not vid or vid in used or vid in seen:
                 continue

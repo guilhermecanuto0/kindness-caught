@@ -8,7 +8,7 @@ from . import config as C
 
 TAG = "estoque"
 REPO = os.environ.get("KC_REPO", "guilhermecanuto0/kindness-caught")
-TARGET = int(os.environ.get("KC_STOCK_TARGET", "16"))
+TARGET = int(os.environ.get("KC_STOCK_TARGET", "60"))  # 25/12: estoque para ~10 dias (40 posts) com folga para a triagem
 KEEP = ["id", "title", "channel", "uploader", "view_count", "duration", "description", "webpage_url", "upload_date"]
 
 
@@ -87,7 +87,11 @@ def fill(target=TARGET):
     from . import discover
     hist = json.loads(gh("api", f"repos/{REPO}/contents/state/history.json",
                          "-H", "Accept: application/vnd.github.raw").stdout or "[]")
-    done = {h["source_id"] for h in hist}
+    tri = json.loads(gh("api", f"repos/{REPO}/contents/state/triagem.json", "-H", "Accept: application/vnd.github.raw",
+                        check=False).stdout or "{}")
+    if not isinstance(tri, dict) or "message" in tri:
+        tri = {}
+    done = {h["source_id"] for h in hist} | {v for v, x in tri.items() if not x.get("ok")}
     have = items()
     for v in [v for v in have if v in done]:  # já usado ou recusado (ex.: em rodada de teste): só ocupa lugar
         remove(v); print("- tirado do estoque (já julgado):", v)
@@ -96,8 +100,8 @@ def fill(target=TARGET):
     print(f"estoque: {len(have)} vídeos; faltam {max(0, need)}")
     if need <= 0:
         return
-    used = hist + [{"source_id": v} for v in have]
-    cands = discover.candidates(used)
+    used = hist + [{"source_id": v} for v in have] + [{"source_id": v} for v in tri]
+    cands = discover.candidates(used, all_queries=need > 8, per=30 if need > 8 else None)
     print(f"{len(cands)} candidatos novos")
     with tempfile.TemporaryDirectory() as wd:
         for c in cands:
@@ -114,6 +118,9 @@ def fill(target=TARGET):
                 print(f"x {c['id']}: {str(e)[:150]}", flush=True)
             for f in os.listdir(wd):
                 os.remove(os.path.join(wd, f))
+    # o GitHub julga os novos (tem a chave do Gemini) e tira os recusados; a próxima reposição completa o que faltar
+    r = subprocess.run(["gh", "workflow", "run", "triagem.yml", "-R", REPO], capture_output=True, text=True)
+    print("triagem disparada" if r.returncode == 0 else f"triagem não disparou: {r.stderr[-200:]}")
 
 
 if __name__ == "__main__":
