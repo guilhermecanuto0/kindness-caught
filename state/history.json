@@ -455,5 +455,23 @@
   "rejected": true,
   "reason": "The video is a compilation of several unrelated clips of different soldiers and dogs rather than a single continuous story.",
   "at": "2026-12-25T01:37:35.061496+00:00"
+ },
+ {
+  "source_id": "r3YOywL2oVs",
+  "rejected": true,
+  "reason": "The video is a compilation of multiple unrelated clips showing different dogs greeting returning soldiers.",
+  "at": "2026-12-25T01:45:22.649707+00:00"
+ },
+ {
+  "source_id": "9ux3-CkVDfw",
+  "rejected": true,
+  "reason": "The source video is a compilation of multiple unrelated stories.",
+  "at": "2026-12-25T01:48:33.192061+00:00"
+ },
+ {
+  "source_id": "sxQ6bli02ok",
+  "rejected": true,
+  "reason": "The source video contains ViralHog watermark and licensing attribution from a major animal media channel (The Dodo), failing our source requirements.",
+  "at": "2026-12-25T01:48:52.821271+00:00"
  }
 ]
