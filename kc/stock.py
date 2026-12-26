@@ -8,12 +8,14 @@ from . import config as C
 
 TAG = "estoque"
 REPO = os.environ.get("KC_REPO", "guilhermecanuto0/kindness-caught")
+# 26/12: o código ficou público; os vídeos (de terceiros) moram num repositório privado só de arquivos
+ASSETS = os.environ.get("KC_ASSETS_REPO", "guilhermecanuto0/kindness-caught-arquivos")
 TARGET = int(os.environ.get("KC_STOCK_TARGET", "60"))  # 25/12: estoque para ~10 dias (40 posts) com folga para a triagem
 KEEP = ["id", "title", "channel", "uploader", "view_count", "duration", "description", "webpage_url", "upload_date"]
 
 
 def gh(*args, check=True):
-    extra = [] if args[0] == "api" else ["-R", REPO]
+    extra = [] if args[0] == "api" else ["-R", ASSETS]
     r = subprocess.run(["gh", *args, *extra], capture_output=True, text=True)
     if check and r.returncode:
         raise RuntimeError(f"gh {' '.join(args)}: {r.stderr[-400:]}")
@@ -63,7 +65,7 @@ def save_output(paths, keep=24):
 
 def remove(vid):
     for ext in ("mp4", "json"):  # "--": IDs do YouTube podem começar com "-" e virariam opção do gh
-        subprocess.run(["gh", "release", "delete-asset", "-R", REPO, "-y", "--", TAG, f"{vid}.{ext}"], capture_output=True)
+        subprocess.run(["gh", "release", "delete-asset", "-R", ASSETS, "-y", "--", TAG, f"{vid}.{ext}"], capture_output=True)
 
 
 def _download(vid, wd):

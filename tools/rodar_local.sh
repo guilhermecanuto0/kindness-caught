@@ -3,7 +3,7 @@
 # Uso: rodar_local.sh post | triagem
 # Chaves em ~/Library/Application Support/kindness-caught/chaves.env (só o dono lê; gravadas por tools/chaves_mac.py).
 MODO=${1:-post}
-REPO_DIR=/Users/USUARIO/Documents/UGC/kindness-caught
+REPO_DIR="$HOME/Documents/UGC/kindness-caught"
 APP="$HOME/Library/Application Support/kindness-caught"
 PY=/Library/Frameworks/Python.framework/Versions/3.14/bin/python3
 export PATH=/opt/homebrew/bin:/Library/Frameworks/Python.framework/Versions/3.14/bin:/usr/bin:/bin:/usr/sbin:/sbin
