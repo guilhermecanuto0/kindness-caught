@@ -4,6 +4,9 @@ on:
   # 26/12: horários agora rodam no Mac (tools/rodar_local.sh); GitHub Actions parado por cobrança. Só disparo manual.
   workflow_dispatch:
     inputs:
+      pacote:
+        description: "Pacote criptografado entregue pelo Mac (release entrega)"
+        required: false
       dry:
         description: "Só montar, sem publicar"
         type: boolean
@@ -33,6 +36,23 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           pip install -q -r requirements.txt
           pip install -q -U yt-dlp
+      - name: Abrir pacote do Mac
+        if: ${{ inputs.pacote != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KC_COFRE: ${{ secrets.KC_COFRE }}
+        run: |
+          gh release download entrega -R ${{ github.repository }} -p "${{ inputs.pacote }}" -D /tmp/pac
+          printf '%s' "$KC_COFRE" > /tmp/cofre
+          openssl enc -d -aes-256-cbc -md sha256 -pbkdf2 -iter 100000 -in "/tmp/pac/${{ inputs.pacote }}" -out /tmp/pac/p.tar -pass file:/tmp/cofre
+          rm -f /tmp/cofre "/tmp/pac/${{ inputs.pacote }}"
+          tar -xf /tmp/pac/p.tar -C /tmp/pac && rm /tmp/pac/p.tar
+          echo "KC_PACOTE_DIR=/tmp/pac/p" >> "$GITHUB_ENV"
+      - name: Apagar pacote
+        if: ${{ always() && inputs.pacote != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release delete-asset entrega "${{ inputs.pacote }}" -R ${{ github.repository }} -y || true
       - name: Rodar
         env:
           GH_TOKEN: ${{ secrets.ASSETS_TOKEN || github.token }}

@@ -22,6 +22,12 @@ def gh(*args, check=True):
     return r
 
 
+# 26/12: o GitHub (que tem as chaves) não enxerga o estoque privado. O Mac entrega um pacote CRIPTOGRAFADO
+# (release "entrega" do repositório público, apagado no fim da rodada) e a rodada lê dele: KC_PACOTE_DIR.
+PACOTE = os.environ.get("KC_PACOTE_DIR")
+COFRE = os.path.expanduser("~/Library/Application Support/kindness-caught/cofre.key")
+
+
 def ensure_release():
     if gh("release", "view", TAG, check=False).returncode:
         gh("release", "create", TAG, "--title", "Estoque de vídeos-fonte", "--prerelease",
@@ -30,6 +36,8 @@ def ensure_release():
 
 def items():
     """Vídeos completos no estoque, do mais antigo para o mais novo."""
+    if PACOTE:
+        return json.load(open(os.path.join(PACOTE, "ordem.json")))
     ensure_release()
     j = json.loads(gh("release", "view", TAG, "--json", "assets").stdout)
     assets = sorted(j["assets"], key=lambda a: a.get("createdAt", ""))
@@ -45,6 +53,10 @@ def items():
 
 def fetch(vid, wd):
     os.makedirs(wd, exist_ok=True)
+    if PACOTE:
+        import shutil
+        shutil.copy(os.path.join(PACOTE, f"{vid}.mp4"), os.path.join(wd, "src.mp4"))
+        return os.path.join(wd, "src.mp4"), json.load(open(os.path.join(PACOTE, f"{vid}.json")))
     gh("release", "download", TAG, "-p", f"{vid}.mp4", "-p", f"{vid}.json", "-D", wd, "--clobber")
     os.replace(os.path.join(wd, f"{vid}.mp4"), os.path.join(wd, "src.mp4"))
     return os.path.join(wd, "src.mp4"), json.load(open(os.path.join(wd, f"{vid}.json")))
@@ -53,6 +65,8 @@ def fetch(vid, wd):
 def save_output(paths, keep=24):
     """Guarda o vídeo final (e a ficha) no Release "saida", mantendo só os últimos `keep` arquivos."""
     tag = "saida"
+    if PACOTE:
+        return  # vídeo final já vai para o YouTube; o repositório público não guarda cópia
     if gh("release", "view", tag, check=False).returncode:
         gh("release", "create", tag, "--title", "Vídeos montados", "--prerelease",
            "--notes", "Cada rodada guarda aqui o vídeo final, a folha de quadros e o texto do post.")
@@ -64,6 +78,8 @@ def save_output(paths, keep=24):
 
 
 def remove(vid):
+    if PACOTE:
+        return  # o Mac tira do estoque na próxima reposição (usados e recusados ficam no histórico/triagem)
     for ext in ("mp4", "json"):  # "--": IDs do YouTube podem começar com "-" e virariam opção do gh
         subprocess.run(["gh", "release", "delete-asset", "-R", ASSETS, "-y", "--", TAG, f"{vid}.{ext}"], capture_output=True)
 
@@ -141,7 +157,9 @@ def fill(target=TARGET):
                 os.remove(os.path.join(wd, f))
     # desde 26/12 a triagem roda no próprio Mac (GitHub Actions parado por cobrança)
     sh = os.path.expanduser("~/Library/Application Support/kindness-caught/rodar_local.sh")
-    if os.path.exists(sh):
+    if not os.path.exists(os.path.expanduser("~/Library/Application Support/kindness-caught/chaves.env")):
+        entregar("triagem")  # sem chaves no Mac: o GitHub julga, com o pacote criptografado
+    elif os.path.exists(sh):
         subprocess.Popen(["/bin/zsh", sh, "triagem"], stdout=open(os.path.expanduser("~/Library/Logs/kindness-triagem.log"), "a"),
                          stderr=subprocess.STDOUT, start_new_session=True)
         print("triagem disparada no Mac")
@@ -150,10 +168,64 @@ def fill(target=TARGET):
         print("triagem disparada" if r.returncode == 0 else f"triagem não disparou: {r.stderr[-200:]}")
 
 
+
+
+def entregar(kind="post", n=None):
+    """Roda no Mac: separa vídeos do estoque privado, criptografa e dispara a rodada no GitHub."""
+    import datetime as dt, secrets, shutil, tarfile
+    hist = json.loads(gh("api", f"repos/{REPO}/contents/state/history.json", "-H", "Accept: application/vnd.github.raw").stdout or "[]")
+    tri = json.loads(gh("api", f"repos/{REPO}/contents/state/triagem.json", "-H", "Accept: application/vnd.github.raw",
+                        check=False).stdout or "{}")
+    tri = tri if isinstance(tri, dict) and "message" not in tri else {}
+    done = {h["source_id"] for h in hist} | {v for v, x in tri.items() if not x.get("ok")}
+    have = [v for v in items() if v not in done]
+    if kind == "post":
+        ok = [v for v in have if tri.get(v, {}).get("ok")]
+        v1 = [v for v in ok if tri[v].get("pool") == "v1"][:2]
+        rest = sorted([v for v in ok if tri[v].get("pool") != "v1"], key=lambda v: -C.story_score(tri[v].get("title") or ""))[:n or 4]
+        pick = v1 + rest + ([v for v in have if v not in tri][:2] if len(rest) < 2 else [])
+        wf = "post.yml"
+    else:
+        pick = [v for v in have if v not in tri][:n or 8]
+        wf = "triagem.yml"
+    if not pick:
+        print("nada para entregar"); return
+    if not os.path.exists(COFRE):
+        os.makedirs(os.path.dirname(COFRE), exist_ok=True)
+        fd = os.open(COFRE, os.O_WRONLY | os.O_CREAT, 0o600)
+        os.write(fd, secrets.token_urlsafe(48).encode()); os.close(fd)
+        subprocess.run(["gh", "secret", "set", "KC_COFRE", "-R", REPO], stdin=open(COFRE), check=True, capture_output=True)
+        print("cofre criado")
+    tmp = tempfile.mkdtemp(prefix="kc-entrega-")
+    try:
+        d = os.path.join(tmp, "p"); os.makedirs(d)
+        for v in pick:
+            subprocess.run(["gh", "release", "download", TAG, "-R", ASSETS, "-D", d, "--clobber", f"--pattern={v}.mp4", f"--pattern={v}.json"],
+                               check=True, capture_output=True)
+        json.dump(pick, open(os.path.join(d, "ordem.json"), "w"))
+        tar = os.path.join(tmp, "p.tar")
+        with tarfile.open(tar, "w") as t:
+            t.add(d, arcname="p")
+        nome = f"pacote-{kind}-{dt.datetime.now(dt.timezone.utc):%Y%m%d%H%M%S}.bin"
+        out = os.path.join(tmp, nome)
+        subprocess.run(["/usr/bin/openssl", "enc", "-aes-256-cbc", "-md", "sha256", "-pbkdf2", "-iter", "100000", "-salt", "-in", tar, "-out", out,
+                        "-pass", f"file:{COFRE}"], check=True)
+        if subprocess.run(["gh", "release", "view", "entrega", "-R", REPO], capture_output=True).returncode:
+            subprocess.run(["gh", "release", "create", "entrega", "-R", REPO, "--prerelease", "--title", "Entregas",
+                            "--notes", "Pacotes criptografados e temporários: cada rodada apaga o seu."], check=True, capture_output=True)
+        subprocess.run(["gh", "release", "upload", "entrega", out, "-R", REPO, "--clobber"], check=True, capture_output=True)
+        subprocess.run(["gh", "workflow", "run", wf, "-R", REPO, "-f", f"pacote={nome}"], check=True, capture_output=True)
+        print(f"entregue {nome}: {len(pick)} vídeos -> {wf}")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "fill"
     if cmd == "fill":
         fill()
+    elif cmd == "entregar":
+        entregar(sys.argv[2] if len(sys.argv) > 2 else "post")
     elif cmd == "list":
         for v in items():
             print(v)
