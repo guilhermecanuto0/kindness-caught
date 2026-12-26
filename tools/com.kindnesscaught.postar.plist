@@ -4,15 +4,13 @@
 <dict>
   <key>Label</key><string>com.kindnesscaught.postar</string>
   <key>ProgramArguments</key>
-  <array><string>/bin/zsh</string><string>/Users/USUARIO/Library/Application Support/kindness-caught/garantir_post.sh</string></array>
-  <key>EnvironmentVariables</key>
-  <dict><key>PATH</key><string>/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string></dict>
+  <array><string>/bin/zsh</string><string>/Users/USUARIO/Library/Application Support/kindness-caught/rodar_local.sh</string><string>post</string></array>
   <key>StartCalendarInterval</key>
   <array>
-    <dict><key>Hour</key><integer>9</integer><key>Minute</key><integer>57</integer></dict>
-    <dict><key>Hour</key><integer>14</integer><key>Minute</key><integer>27</integer></dict>
-    <dict><key>Hour</key><integer>18</integer><key>Minute</key><integer>57</integer></dict>
-    <dict><key>Hour</key><integer>22</integer><key>Minute</key><integer>27</integer></dict>
+    <dict><key>Hour</key><integer>9</integer><key>Minute</key><integer>37</integer></dict>
+    <dict><key>Hour</key><integer>14</integer><key>Minute</key><integer>7</integer></dict>
+    <dict><key>Hour</key><integer>18</integer><key>Minute</key><integer>37</integer></dict>
+    <dict><key>Hour</key><integer>22</integer><key>Minute</key><integer>7</integer></dict>
   </array>
   <key>StandardOutPath</key><string>/Users/USUARIO/Library/Logs/kindness-postar.log</string>
   <key>StandardErrorPath</key><string>/Users/USUARIO/Library/Logs/kindness-postar.log</string>

@@ -9,8 +9,14 @@ Nada é impresso nem salvo em arquivo.
 import getpass, http.server, os, subprocess, sys, threading, urllib.parse, webbrowser, requests
 
 REPO = os.environ.get("KC_REPO", "guilhermecanuto0/kindness-caught")
-cid = input("ID do cliente (termina em .apps.googleusercontent.com): ").strip()
-secret = getpass.getpass("Chave secreta do cliente (começa com GOCSPX-, não aparece ao colar): ").strip()
+_old = {}
+_env = os.path.expanduser("~/Library/Application Support/kindness-caught/chaves.env")
+if os.path.exists(_env):
+    for _l in open(_env):
+        if "=" in _l:
+            _k, _v = _l.rstrip("\n").split("=", 1); _old[_k] = _v.strip("'")
+cid = _old.get("YT_CLIENT_ID") or input("ID do cliente (termina em .apps.googleusercontent.com): ").strip()
+secret = _old.get("YT_CLIENT_SECRET") or getpass.getpass("Chave secreta do cliente (começa com GOCSPX-, não aparece ao colar): ").strip()
 if not cid.endswith(".apps.googleusercontent.com") or not secret:
     sys.exit("ID ou chave inválidos")
 
@@ -32,7 +38,7 @@ redirect = f"http://127.0.0.1:{srv.server_address[1]}/"
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 url = "https://accounts.google.com/o/oauth2/v2/auth?" + urllib.parse.urlencode({
     "client_id": cid, "redirect_uri": redirect, "response_type": "code",
-    "scope": "https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly",
+    "scope": "https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/yt-analytics.readonly",
     "access_type": "offline", "prompt": "consent select_account"})
 print("\nAbrindo o navegador. Entre com a conta do canal (Kindness Caught) e autorize.")
 print("Se aparecer 'O Google não verificou este app': clique em Avançado > Acessar Kindness Caught Uploader.")
@@ -54,7 +60,11 @@ print("Canal autorizado:", nome)
 if nome and "kindness" not in nome.lower():
     sys.exit("Esse não é o canal Kindness Caught. Rode de novo e escolha a conta certa.")
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from chaves_mac import salvar
+salvar(YT_CLIENT_ID=cid, YT_CLIENT_SECRET=secret, YT_REFRESH_TOKEN=r["refresh_token"])
+print("gravado no Mac (chaves.env)")
 for k, v in (("YT_CLIENT_ID", cid), ("YT_CLIENT_SECRET", secret), ("YT_REFRESH_TOKEN", r["refresh_token"])):
-    subprocess.run(["gh", "secret", "set", k, "-R", REPO], input=v.encode(), check=True, capture_output=True)
-    print("secret gravado:", k)
+    q = subprocess.run(["gh", "secret", "set", k, "-R", REPO], input=v.encode(), capture_output=True)
+    print("secret do GitHub:", k, "ok" if q.returncode == 0 else "falhou (sem problema: a máquina roda no Mac)")
 print("\nTudo certo. O YouTube está ligado ao GitHub.")

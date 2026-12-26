@@ -1,12 +1,7 @@
 name: Postar
 
 on:
-  schedule:
-    # Horários de Nova York (EST, UTC-5): ~07:37, 12:07, 16:37, 20:07 (minuto quebrado: o GitHub descarta menos agendamentos fora do :00/:30)
-    - cron: "37 12 * * *"
-    - cron: "7 17 * * *"
-    - cron: "37 21 * * *"
-    - cron: "7 1 * * *"
+  # 26/12: horários agora rodam no Mac (tools/rodar_local.sh); GitHub Actions parado por cobrança. Só disparo manual.
   workflow_dispatch:
     inputs:
       dry:

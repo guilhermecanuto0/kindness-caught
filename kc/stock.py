@@ -137,9 +137,15 @@ def fill(target=TARGET):
                     break
             for f in os.listdir(wd):
                 os.remove(os.path.join(wd, f))
-    # o GitHub julga os novos (tem a chave do Gemini) e tira os recusados; a próxima reposição completa o que faltar
-    r = subprocess.run(["gh", "workflow", "run", "triagem.yml", "-R", REPO], capture_output=True, text=True)
-    print("triagem disparada" if r.returncode == 0 else f"triagem não disparou: {r.stderr[-200:]}")
+    # desde 26/12 a triagem roda no próprio Mac (GitHub Actions parado por cobrança)
+    sh = os.path.expanduser("~/Library/Application Support/kindness-caught/rodar_local.sh")
+    if os.path.exists(sh):
+        subprocess.Popen(["/bin/zsh", sh, "triagem"], stdout=open(os.path.expanduser("~/Library/Logs/kindness-triagem.log"), "a"),
+                         stderr=subprocess.STDOUT, start_new_session=True)
+        print("triagem disparada no Mac")
+    else:
+        r = subprocess.run(["gh", "workflow", "run", "triagem.yml", "-R", REPO], capture_output=True, text=True)
+        print("triagem disparada" if r.returncode == 0 else f"triagem não disparou: {r.stderr[-200:]}")
 
 
 if __name__ == "__main__":
