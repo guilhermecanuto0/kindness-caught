@@ -29,7 +29,7 @@ jobs:
           pip install -q -r requirements.txt
       - name: Julgar
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.ASSETS_TOKEN || github.token }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python -m kc.triage ${{ inputs.limite || '40' }}
       - name: Salvar triagem
