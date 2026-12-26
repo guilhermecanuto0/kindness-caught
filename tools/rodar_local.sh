@@ -13,6 +13,11 @@ if ! mkdir "$TRAVA" 2>/dev/null; then
   if [[ -n $(find "$TRAVA" -maxdepth 0 -mmin +120) ]]; then rm -rf "$TRAVA"; mkdir "$TRAVA"; else echo "já está rodando"; exit 0; fi
 fi
 trap 'rm -rf "$TRAVA"' EXIT
+if [[ $MODO == entregar && ! -f "$APP/chaves.env" ]]; then
+  # sem chaves no Mac: entrega pacote criptografado e o GitHub gera e posta
+  cd "$REPO_DIR" && git pull -q --rebase --autostash; $PY -m kc.stock entregar post; exit $?
+fi
+[[ $MODO == entregar ]] && MODO=post
 [[ -f "$APP/chaves.env" ]] || { echo "sem chaves: rode python3 tools/chaves_mac.py"; exit 1; }
 set -a; source "$APP/chaves.env"; set +a
 export YT_PRIVACY=${YT_PRIVACY:-public}

@@ -4,7 +4,7 @@
 <dict>
   <key>Label</key><string>com.kindnesscaught.postar</string>
   <key>ProgramArguments</key>
-  <array><string>/bin/zsh</string><string>/Users/USUARIO/Library/Application Support/kindness-caught/rodar_local.sh</string><string>post</string></array>
+  <array><string>/bin/zsh</string><string>/Users/USUARIO/Library/Application Support/kindness-caught/rodar_local.sh</string><string>entregar</string></array>
   <key>StartCalendarInterval</key>
   <array>
     <dict><key>Hour</key><integer>9</integer><key>Minute</key><integer>37</integer></dict>
