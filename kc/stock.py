@@ -180,7 +180,7 @@ def entregar(kind="post", n=None):
     done = {h["source_id"] for h in hist} | {v for v, x in tri.items() if not x.get("ok")}
     have = [v for v in items() if v not in done]
     if kind == "post":
-        posts = [h["at"] for h in hist if h.get("youtube") or h.get("facebook")]
+        posts = [h["at"] for h in hist if (h.get("youtube") or h.get("facebook")) and not h.get("avulso")]  # teste avulso não trava a programação
         if posts and dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(max(posts)) < dt.timedelta(minutes=150):
             print("último post há menos de 2h30: pulando este horário"); return
         ok = [v for v in have if tri.get(v, {}).get("ok")]
