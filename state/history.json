@@ -634,5 +634,34 @@
     "selfDeclaredMadeForKids": false
    }
   }
+ },
+ {
+  "source_id": "Im5wfgUKRHU",
+  "rejected": true,
+  "reason": "The video shows a severe crash where a car collides into a log truck trailer with no rescue or positive outcome shown.",
+  "at": "2026-12-27T12:42:14.430302+00:00"
+ },
+ {
+  "variant": "v3",
+  "source_id": "LNMwXK4RTKY",
+  "source_title": "He Is The Most Honest Homeless Man. His Reaction Will Make You Cry",
+  "source_channel": "BI Phakathi",
+  "source_views": 641710,
+  "title": "He Tested A Homeless Man's Honesty And Left Him In Tears",
+  "length": 43.1,
+  "at": "2026-12-27T12:50:07.069945+00:00",
+  "file": "20261227-1243-LNMwXK4RTKY.mp4",
+  "youtube": {
+   "id": "Ar_uXX5jwjA",
+   "url": "https://youtube.com/shorts/Ar_uXX5jwjA",
+   "status": {
+    "uploadStatus": "uploaded",
+    "privacyStatus": "public",
+    "license": "youtube",
+    "embeddable": true,
+    "publicStatsViewable": true,
+    "selfDeclaredMadeForKids": false
+   }
+  }
  }
 ]
