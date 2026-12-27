@@ -709,5 +709,25 @@
     "selfDeclaredMadeForKids": false
    }
   }
+ },
+ {
+  "variant": "orig",
+  "source_id": "orig-walter-carr",
+  "title": "He Walked 20 Miles To His First Day Of Work",
+  "at": "2026-12-27T23:07:42.394146+00:00",
+  "file": "walter.mp4",
+  "avulso": true,
+  "youtube": {
+   "id": "cs8tpe3avnk",
+   "url": "https://youtube.com/shorts/cs8tpe3avnk",
+   "status": {
+    "uploadStatus": "uploaded",
+    "privacyStatus": "public",
+    "license": "youtube",
+    "embeddable": true,
+    "publicStatsViewable": true,
+    "selfDeclaredMadeForKids": false
+   }
+  }
  }
 ]
