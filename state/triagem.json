@@ -575,5 +575,61 @@
 "at": "2026-12-26T16:02+00:00",
 "title": "Inmate saves baby from locked SUV using his car theft skills | ABC7",
 "pool": "v1"
+},
+"EunauWI4lFQ": {
+"ok": false,
+"reason": "This is an instructional or demonstration video rather than a real moment of rescue or kindness.",
+"at": "2026-12-27T00:21+00:00",
+"title": "What to do if you're alone and choking",
+"pool": "nocid"
+},
+"fEtJtFEVDbI": {
+"ok": false,
+"reason": "The video is a scripted educational safety video/skit rather than a real viral moment.",
+"at": "2026-12-27T00:23+00:00",
+"title": "Stranger Awareness for Kids - Billy to the Bus (shortened safety video)",
+"pool": "nocid"
+},
+"icwwc8SGa-A": {
+"ok": false,
+"reason": "The footage is from a TV network show (The Voice / NBC), which violates the source rule.",
+"at": "2026-12-27T00:24+00:00",
+"title": "Coach Riley Can't Help But Sing with Teenager Joe Henley | The Voice Blind Auditions | NBC",
+"pool": "nocid"
+},
+"k5zN9VAeedA": {
+"ok": false,
+"reason": "The source video is an interview compilation produced by GeoBeats Animals rather than original raw footage uploaded by the creator.",
+"at": "2026-12-27T00:25+00:00",
+"title": "Woman's goofy dog is hopelessly obsessed with her elderly neighbor",
+"pool": "nocid"
+},
+"lK1vPu6U2B0": {
+"ok": false,
+"reason": "The video is a staged YouTube prank/social experiment video by a creator (\"MagicofRahat\"), not a genuine unscripted real-world moment.",
+"at": "2026-12-27T00:26+00:00",
+"title": "Homeless Man Gets A Home",
+"pool": "nocid"
+},
+"m6HLCmac8BA": {
+"ok": false,
+"reason": "This video is a compilation of multiple unrelated animal rescue clips from various sources, which violates the single-story rule.",
+"at": "2026-12-27T00:28+00:00",
+"title": "Animals That Asked People for Help Kindness Videos That Restored Faith in Humanity",
+"pool": "nocid"
+},
+"nANNAtq8Bpw": {
+"ok": true,
+"reason": "Real footage of a lifeguard performing a rescue in a wave pool.",
+"at": "2026-12-27T00:30+00:00",
+"title": "Wavepool Lifeguard Rescue 72 - Spot the Drowning!",
+"pool": "nocid"
+},
+"qCgsv-y_cws": {
+"ok": true,
+"reason": "A real employee saves a choking coworker using the Heimlich maneuver on the first day of work.",
+"at": "2026-12-27T00:30+00:00",
+"title": "Saved a choking coworker | heimlich maneuver",
+"pool": "nocid"
 }
 }
