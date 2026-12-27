@@ -611,5 +611,28 @@
     "selfDeclaredMadeForKids": false
    }
   }
+ },
+ {
+  "variant": "v2",
+  "source_id": "1WIDSrr_1lk",
+  "source_title": "CAUGHT ON CAMERA: Lifeguard Saves Young Girl from Drowning in Neighborhood Swimming Pool",
+  "source_channel": "Spring Happenings",
+  "source_views": 2058773,
+  "title": "Lifeguard's Quick Rescue Saves Girl!",
+  "length": 47.8,
+  "at": "2026-12-27T01:17:29.058581+00:00",
+  "file": "20261227-0108-1WIDSrr_1lk.mp4",
+  "youtube": {
+   "id": "WLJ55mNF_kM",
+   "url": "https://youtube.com/shorts/WLJ55mNF_kM",
+   "status": {
+    "uploadStatus": "uploaded",
+    "privacyStatus": "public",
+    "license": "youtube",
+    "embeddable": true,
+    "publicStatsViewable": true,
+    "selfDeclaredMadeForKids": false
+   }
+  }
  }
 ]
