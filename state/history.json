@@ -729,5 +729,28 @@
     "selfDeclaredMadeForKids": false
    }
   }
+ },
+ {
+  "variant": "v2",
+  "source_id": "S2Nx13eWyVQ",
+  "source_title": "1,000 Turkey Sandwiches For The Homeless.",
+  "source_channel": "VitalyzdTv",
+  "source_views": 5496985,
+  "title": "He Brought 1,000 Thanksgiving Sandwiches to Skid Row",
+  "length": 43.9,
+  "at": "2026-12-28T01:17:31.264294+00:00",
+  "file": "20261228-0112-S2Nx13eWyVQ.mp4",
+  "youtube": {
+   "id": "CuXyIEa2gL0",
+   "url": "https://youtube.com/shorts/CuXyIEa2gL0",
+   "status": {
+    "uploadStatus": "uploaded",
+    "privacyStatus": "public",
+    "license": "youtube",
+    "embeddable": true,
+    "publicStatsViewable": true,
+    "selfDeclaredMadeForKids": false
+   }
+  }
  }
 ]
