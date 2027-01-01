@@ -764,5 +764,23 @@
   "at": "2027-01-01T12:47:45.252943+00:00",
   "file": "20270101-1241-W7VEFhNutFg.mp4",
   "youtube_error": "400 Client Error: Bad Request for url: https://oauth2.googleapis.com/token"
+ },
+ {
+  "source_id": "ZtZa2huoF14",
+  "rejected": true,
+  "reason": "The video was uploaded by a news outlet (The Philadelphia Inquirer).",
+  "at": "2027-01-01T17:09:05.075639+00:00"
+ },
+ {
+  "variant": "v3",
+  "source_id": "nANNAtq8Bpw",
+  "source_title": "Wavepool Lifeguard Rescue 72 - Spot the Drowning!",
+  "source_channel": "Lifeguard Rescue",
+  "source_views": 499149,
+  "title": "Can You Spot the Drowning Swimmer Before the Lifeguard?",
+  "length": 46.8,
+  "at": "2027-01-01T17:19:16.553748+00:00",
+  "file": "20270101-1709-nANNAtq8Bpw.mp4",
+  "youtube_error": "400 Client Error: Bad Request for url: https://oauth2.googleapis.com/token"
  }
 ]
