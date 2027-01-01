@@ -981,5 +981,33 @@
 "at": "2027-01-01T00:29+00:00",
 "title": "Santa saves woman after fall - Good Samaritan !",
 "pool": "nocid"
+},
+"ljcH-T7S-Lc": {
+"ok": true,
+"reason": "Authentic video showing a creator helping a homeless man with warm supplies, food, and a working phone over several months.",
+"at": "2027-01-01T12:21+00:00",
+"title": "I found a homeless man in the park AND THEN...",
+"pool": "nocid"
+},
+"PQNLllfeL9s": {
+"ok": false,
+"reason": "This video was uploaded by a TV news channel (11Alive) and consists of news broadcast footage with anchors and lower-third graphics.",
+"at": "2027-01-01T12:23+00:00",
+"title": "Viral video of TGI Fridays waitress at Atlanta airport helping mother with son raises thousands",
+"pool": "nocid"
+},
+"-Q_K4z4OMkE": {
+"ok": false,
+"reason": "The video appears to be a staged viral drama/scripted scenario and is from an unverified source.",
+"at": "2027-01-01T12:24+00:00",
+"title": "Owner Abandoned his Dog #goldenretriever #abandoned",
+"pool": "nocid"
+},
+"zQ13ohFw8l0": {
+"ok": false,
+"reason": "The video was produced and uploaded by a TV network news program (CBN / The 700 Club) featuring heavy interview framing and network logos.",
+"at": "2027-01-01T12:25+00:00",
+"title": "Miracle Caught on Trucker’s Dash Cam",
+"pool": "nocid"
 }
 }
