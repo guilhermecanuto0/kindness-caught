@@ -782,5 +782,17 @@
   "at": "2027-01-01T17:19:16.553748+00:00",
   "file": "20270101-1709-nANNAtq8Bpw.mp4",
   "youtube_error": "400 Client Error: Bad Request for url: https://oauth2.googleapis.com/token"
+ },
+ {
+  "variant": "v3",
+  "source_id": "qCgsv-y_cws",
+  "source_title": "Saved a choking coworker | heimlich maneuver",
+  "source_channel": "MrLipbeard",
+  "source_views": 605847,
+  "title": "Coworker Saves New Hire From Choking on First Day",
+  "length": 49.3,
+  "at": "2027-01-01T21:51:19.034368+00:00",
+  "file": "20270101-2139-qCgsv-y_cws.mp4",
+  "youtube_error": "400 Client Error: Bad Request for url: https://oauth2.googleapis.com/token"
  }
 ]
