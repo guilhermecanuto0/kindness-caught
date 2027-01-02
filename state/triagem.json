@@ -1030,5 +1030,19 @@
 "at": "2027-01-02T00:23+00:00",
 "title": "A miracle captured by a public security camera.",
 "pool": "nocid"
+},
+"PjYUODTUsvc": {
+"ok": false,
+"reason": "The video is re-uploaded by Mashable News (a news outlet/media company) with logos and watermarks, rather than being original footage from the creator.",
+"at": "2027-01-02T12:20+00:00",
+"title": "Homeless Man Plays Street Piano Beautifully in Florida (Come Sail Away) | Mashable News",
+"pool": "nocid"
+},
+"3AEfqJVtOzk": {
+"ok": false,
+"reason": "The video was uploaded by a viral licensing aggregator (The Pet Collective / Jukin Media) rather than the original creator.",
+"at": "2027-01-02T12:21+00:00",
+"title": "Dog Doesn't Recognize Owner After Weight Loss...Until He Sniffs Him",
+"pool": "nocid"
 }
 }
