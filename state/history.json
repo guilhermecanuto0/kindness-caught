@@ -818,5 +818,17 @@
   "at": "2027-01-02T12:52:03.372816+00:00",
   "file": "20270102-1240-wNs90x6b8OI.mp4",
   "youtube_error": "400 Client Error: Bad Request for url: https://oauth2.googleapis.com/token"
+ },
+ {
+  "variant": "v3",
+  "source_id": "zj1sCDMIMhQ",
+  "source_title": "Officer Buys Hat and Gloves for a Woman Caught Shoplifting",
+  "source_channel": "Code Blue Cam",
+  "source_views": 5727003,
+  "title": "Officer Catches Homeless Woman Shoplifting — Then Does This",
+  "length": 50.8,
+  "at": "2027-01-02T17:26:00.401805+00:00",
+  "file": "20270102-1711-zj1sCDMIMhQ.mp4",
+  "youtube_error": "400 Client Error: Bad Request for url: https://oauth2.googleapis.com/token"
  }
 ]
