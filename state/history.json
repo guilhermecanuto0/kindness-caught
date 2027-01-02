@@ -794,5 +794,17 @@
   "at": "2027-01-01T21:51:19.034368+00:00",
   "file": "20270101-2139-qCgsv-y_cws.mp4",
   "youtube_error": "400 Client Error: Bad Request for url: https://oauth2.googleapis.com/token"
+ },
+ {
+  "variant": "v3",
+  "source_id": "rYwh2Ogx4RA",
+  "source_title": "Police Officer Helps Speeding Student Tie His Tie",
+  "source_channel": "PoliceActivity",
+  "source_views": 18813336,
+  "title": "Officer Pulls Over Student For Speeding... Then Does THIS!",
+  "length": 40.4,
+  "at": "2027-01-02T01:12:37.919595+00:00",
+  "file": "20270102-0109-rYwh2Ogx4RA.mp4",
+  "youtube_error": "400 Client Error: Bad Request for url: https://oauth2.googleapis.com/token"
  }
 ]
