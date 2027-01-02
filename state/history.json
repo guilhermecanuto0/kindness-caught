@@ -806,5 +806,17 @@
   "at": "2027-01-02T01:12:37.919595+00:00",
   "file": "20270102-0109-rYwh2Ogx4RA.mp4",
   "youtube_error": "400 Client Error: Bad Request for url: https://oauth2.googleapis.com/token"
+ },
+ {
+  "variant": "v3",
+  "source_id": "wNs90x6b8OI",
+  "source_title": "Wavepool Lifeguard Rescue 3 - Spot the Drowning!",
+  "source_channel": "Lifeguard Rescue",
+  "source_views": 572805,
+  "title": "Can You Spot the Drowning Swimmer Before the Lifeguard?",
+  "length": 55.4,
+  "at": "2027-01-02T12:52:03.372816+00:00",
+  "file": "20270102-1240-wNs90x6b8OI.mp4",
+  "youtube_error": "400 Client Error: Bad Request for url: https://oauth2.googleapis.com/token"
  }
 ]
